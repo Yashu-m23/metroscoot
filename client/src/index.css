@@ -1,35 +1,4 @@
 @import "tailwindcss";
 
-/* Import Design System Tokens */
+/* Import Design System Tokens (includes @theme registrations) */
 @import './design-system/tokens/index.css';
-
-/* Import Utility Classes */
-@import './design-system/utilities.css';
-
-/* Extend Tailwind with custom theme */
-@theme {
-  /* Colors - map to your design tokens */
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-active: var(--primary-active);
-
-  --color-secondary: var(--secondary);
-  --color-secondary-hover: var(--secondary-hover);
-  --color-secondary-active: var(--secondary-active);
-
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-elevated: var(--surface-elevated);
-
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-tertiary: var(--text-tertiary);
-
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-error: var(--error);
-  --color-info: var(--info);
-}

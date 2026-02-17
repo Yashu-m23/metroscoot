@@ -16,6 +16,16 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Path aliases */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@/components": ["src/components"],
+      "@/components/*": ["src/components/*"],
+      "@/design-system": ["src/design-system"],
+      "@/design-system/*": ["src/design-system/*"]
+    },
+
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
