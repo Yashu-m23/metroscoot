@@ -1,4 +1,4 @@
-import { Button } from '@/components';
+import { Button } from '@/design-system';
 import type { ProductsListProps } from '../types';
 
 /**
