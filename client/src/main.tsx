@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ThemeProvider } from './design-system'
-import { ReactQueryProvider } from './providers'
+import { ReactQueryProvider,ThemeProvider } from './providers'
 import './index.css'
 import App from './App.tsx'
 

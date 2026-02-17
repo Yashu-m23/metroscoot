@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Button } from '@/components';
-import { useTheme } from '@/design-system';
+import { Button } from '@/design-system';
+import { useTheme } from '@/providers';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */

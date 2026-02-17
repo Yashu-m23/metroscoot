@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
-import { Showcase } from '@/pages/Showcase';
-import { DemoPage } from '@/pages/Demo';
+import { Showcase,DemoPage } from '@/pages';
+
 
 export const router = createBrowserRouter([
   {
