@@ -1,0 +1,19 @@
+:root {
+  /* Breakpoints (for JS usage) */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* Media Query Breakpoints */
+/* Use these in your CSS with @media (min-width: var(--breakpoint-sm)) {} */
+
+/* Example usage:
+@media (min-width: 640px) { ... }   // sm
+@media (min-width: 768px) { ... }   // md
+@media (min-width: 1024px) { ... }  // lg
+@media (min-width: 1280px) { ... }  // xl
+@media (min-width: 1536px) { ... }  // 2xl
+*/
