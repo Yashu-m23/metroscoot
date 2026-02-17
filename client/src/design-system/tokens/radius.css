@@ -1,5 +1,5 @@
-:root {
-  /* Border Radius */
+/* Border Radius - defined directly in @theme as source of truth */
+@theme {
   --radius-none: 0px;
   --radius-sm: 0.125rem;    /* 2px */
   --radius-base: 0.25rem;   /* 4px */
@@ -9,12 +9,4 @@
   --radius-2xl: 1rem;       /* 16px */
   --radius-3xl: 1.5rem;     /* 24px */
   --radius-full: 9999px;
-
-  /* Component-specific Radius */
-  --radius-button: var(--radius-lg);
-  --radius-card: var(--radius-xl);
-  --radius-input: var(--radius-md);
-  --radius-modal: var(--radius-2xl);
-  --radius-badge: var(--radius-full);
-  --radius-avatar: var(--radius-full);
 }
