@@ -20,10 +20,6 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@/components": ["src/components"],
-      "@/components/*": ["src/components/*"],
-      "@/design-system": ["src/design-system"],
-      "@/design-system/*": ["src/design-system/*"]
     },
 
     /* Linting */
