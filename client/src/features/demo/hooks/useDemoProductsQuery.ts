@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { demoProductsProductsDemoGet, type PaginatedProducts } from '@/api-sdk';
+import { getDemoProducts, type PaginatedProducts } from '@/api-sdk';
 import type { UseDemoProductsQueryResult } from '../types';
 
 /**
@@ -10,7 +10,7 @@ export const useDemoProductsQuery = (): UseDemoProductsQueryResult => {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['demo-products'],
     queryFn: async (): Promise<PaginatedProducts> => {
-      const response = await demoProductsProductsDemoGet();
+      const response = await getDemoProducts();
 
       if (!response.data) {
         throw new Error('Failed to fetch demo products');

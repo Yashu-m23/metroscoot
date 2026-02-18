@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { registerAuthRegisterPost } from '@/api-sdk';
+import { register } from '@/api-sdk';
 import type { RegisterRequest, TokenResponse } from '@/api-sdk';
 import type { UseRegisterMutationResult } from '../types';
 
@@ -14,7 +14,7 @@ export const useRegisterMutation = (): UseRegisterMutationResult => {
     RegisterRequest
   >({
     mutationFn: async (requestData: RegisterRequest) => {
-      const response = await registerAuthRegisterPost({
+      const response = await register({
         body: requestData,
       });
 
