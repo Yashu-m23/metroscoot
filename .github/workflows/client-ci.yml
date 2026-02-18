@@ -1,0 +1,42 @@
+name: client-ci
+
+on:
+  push:
+    branches: [sdk-integration]
+  pull_request:
+    branches: [sdk-integration]
+
+jobs:
+  client:
+    runs-on: [self-hosted, gcp-ci]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+          cache-dependency-path: client/pnpm-lock.yaml
+
+      - name: Install deps
+        run: cd client && pnpm install --frozen-lockfile
+
+      - name: Prettier check
+        run: cd client && pnpm run format:check
+
+      - name: Lint
+        run: cd client && pnpm run lint
+
+      - name: Build
+        run: cd client && pnpm run build
+
+      - name: Install Playwright browsers
+        run: cd client && npx playwright install --with-deps chromium
+
+      - name: Run e2e tests
+        run: cd client && pnpm run test:e2e
