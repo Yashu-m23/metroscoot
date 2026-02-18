@@ -1,12 +1,12 @@
-import { useProductsQuery } from '../hooks';
-import { ProductsList, DemoHeader } from '../ui';
+import { useDemoProductsQuery } from '../hooks';
+import { ProductsList, DemoHeader } from '../components';
 
 /**
  * Container component for Demo feature
  * Manages state and business logic, connects hooks to UI components
  */
 export const DemoContainer = () => {
-  const { data, isLoading, error, refetch } = useProductsQuery();
+  const { data, isLoading, error, refetch } = useDemoProductsQuery();
 
   return (
     <>

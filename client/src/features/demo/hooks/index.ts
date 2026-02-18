@@ -1,2 +1,2 @@
-export { useProductsQuery } from './useProductsQuery';
+export { useDemoProductsQuery } from './useDemoProductsQuery';
 export { useRegisterMutation } from './useRegisterMutation';

@@ -1,9 +1,9 @@
 import type { PaginatedProducts, RegisterRequest, TokenResponse } from '@/api-sdk';
 
 /**
- * Result type for useProductsQuery hook
+ * Result type for useDemoProductsQuery hook
  */
-export interface UseProductsQueryResult {
+export interface UseDemoProductsQueryResult {
   data: PaginatedProducts | null;
   isLoading: boolean;
   error: Error | null;

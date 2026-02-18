@@ -1,3 +1,3 @@
 export { DemoContainer } from './containers/DemoContainer';
 export * from './hooks';
-export * from './ui';
+export * from './components';
