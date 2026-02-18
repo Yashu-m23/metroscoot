@@ -1,9 +1,9 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createHashRouter } from 'react-router-dom';
 import { Showcase, DemoPage, Home } from '@/pages';
 
 const basename = import.meta.env.VITE_BASENAME ?? '/';
 
-export const router = createBrowserRouter([
+export const router = createHashRouter([
   {
     path: '/',
     element: <Home />,
