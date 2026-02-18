@@ -19,6 +19,12 @@ pnpm run dev   # http://localhost:5173
 
 The app calls the ecommerce API. To use a local backend, set the OpenAPI spec URL in `client/openapi-ts.config.ts` and run `pnpm run openapi-ts` after schema changes.
 
+If the app is hosted under a subpath (e.g., `/test`), set `VITE_BASENAME` when running or building:
+```bash
+VITE_BASENAME=/test pnpm run dev
+VITE_BASENAME=/test pnpm run build
+```
+
 ## Auth
 
 - Register: `POST /auth/register` with JSON `{ "email", "password", "full_name" }`
