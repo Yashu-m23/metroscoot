@@ -1,3 +1,2 @@
 // Export theme utilities
-export * from "./ui"
-
+export * from './ui';

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Import Design System Tokens (includes @theme registrations) */
 @import './design-system/tokens/index.css';

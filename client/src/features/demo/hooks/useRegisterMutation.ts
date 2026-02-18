@@ -8,14 +8,11 @@ import type { UseRegisterMutationResult } from '../types';
  * Uses the API SDK to register a new user
  */
 export const useRegisterMutation = (): UseRegisterMutationResult => {
-  const {
-    data,
-    isPending,
-    isError,
-    error,
-    mutateAsync,
-    reset,
-  } = useMutation<TokenResponse, Error, RegisterRequest>({
+  const { data, isPending, isError, error, mutateAsync, reset } = useMutation<
+    TokenResponse,
+    Error,
+    RegisterRequest
+  >({
     mutationFn: async (requestData: RegisterRequest) => {
       const response = await registerAuthRegisterPost({
         body: requestData,

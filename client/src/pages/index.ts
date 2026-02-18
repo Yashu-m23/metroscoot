@@ -1,3 +1,3 @@
-export {DemoPage} from "./Demo"
-export {Showcase} from "./Showcase"
-export {Home} from "./Home"
+export { DemoPage } from './Demo';
+export { Showcase } from './Showcase';
+export { Home } from './Home';

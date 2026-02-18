@@ -73,9 +73,7 @@ const SectionHeading: React.FC<{
 }> = ({ id, title, description }) => (
   <div id={id} className="scroll-mt-24 mb-10">
     <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
-    <p className="text-text-secondary mt-2 text-lg leading-relaxed max-w-2xl">
-      {description}
-    </p>
+    <p className="text-text-secondary mt-2 text-lg leading-relaxed max-w-2xl">{description}</p>
   </div>
 );
 
@@ -99,7 +97,7 @@ const ButtonSection: React.FC = () => (
             <th className="text-left text-xs font-semibold text-text-tertiary uppercase tracking-wider py-4 px-6 w-44">
               Variant
             </th>
-            {buttonSizes.map((s) => (
+            {buttonSizes.map(s => (
               <th
                 key={s.size}
                 className="text-left text-xs font-semibold text-text-tertiary uppercase tracking-wider py-4 px-6"
@@ -116,18 +114,14 @@ const ButtonSection: React.FC = () => (
           {buttonVariants.map((v, i) => (
             <tr
               key={v.variant}
-              className={
-                i < buttonVariants.length - 1 ? 'border-b border-border/40' : ''
-              }
+              className={i < buttonVariants.length - 1 ? 'border-b border-border/40' : ''}
             >
               <td className="py-5 px-6 align-middle">
                 <p className="font-semibold text-sm">{v.label}</p>
-                <p className="text-text-tertiary text-xs mt-0.5 leading-snug">
-                  {v.description}
-                </p>
+                <p className="text-text-tertiary text-xs mt-0.5 leading-snug">{v.description}</p>
               </td>
 
-              {buttonSizes.map((s) => (
+              {buttonSizes.map(s => (
                 <td key={s.size} className="py-5 px-6 align-middle">
                   <Button variant={v.variant} size={s.size}>
                     {v.label}
@@ -152,15 +146,23 @@ const ButtonSection: React.FC = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
       <ExampleCard title="Action bar">
         <div className="flex items-center gap-3">
-          <Button variant="primary" size="md">Save changes</Button>
-          <Button variant="ghost" size="md">Cancel</Button>
+          <Button variant="primary" size="md">
+            Save changes
+          </Button>
+          <Button variant="ghost" size="md">
+            Cancel
+          </Button>
         </div>
       </ExampleCard>
 
       <ExampleCard title="Destructive confirmation">
         <div className="flex items-center gap-3">
-          <Button variant="error" size="md">Delete account</Button>
-          <Button variant="ghost" size="md">Keep account</Button>
+          <Button variant="error" size="md">
+            Delete account
+          </Button>
+          <Button variant="ghost" size="md">
+            Keep account
+          </Button>
         </div>
       </ExampleCard>
 
@@ -172,9 +174,15 @@ const ButtonSection: React.FC = () => (
 
       <ExampleCard title="Button group">
         <div className="flex items-center gap-3">
-          <Button variant="success" size="sm">Approve</Button>
-          <Button variant="error" size="sm">Reject</Button>
-          <Button variant="secondary" size="sm">Review</Button>
+          <Button variant="success" size="sm">
+            Approve
+          </Button>
+          <Button variant="error" size="sm">
+            Reject
+          </Button>
+          <Button variant="secondary" size="sm">
+            Review
+          </Button>
         </div>
       </ExampleCard>
     </div>
@@ -235,7 +243,7 @@ export const Showcase: React.FC = () => {
           </p>
 
           <nav className="flex flex-col gap-1">
-            {componentSections.map((s) => (
+            {componentSections.map(s => (
               <button
                 key={s.id}
                 onClick={() => scrollTo(s.id)}
@@ -272,9 +280,8 @@ export const Showcase: React.FC = () => {
               </span>
             </h2>
             <p className="text-text-secondary text-lg mt-4 max-w-xl leading-relaxed">
-              Explore, test, and copy production-ready UI primitives. Every
-              component uses design tokens and adapts to light & dark themes
-              automatically.
+              Explore, test, and copy production-ready UI primitives. Every component uses design
+              tokens and adapts to light & dark themes automatically.
             </p>
           </div>
 

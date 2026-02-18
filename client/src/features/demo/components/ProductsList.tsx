@@ -51,4 +51,3 @@ export const ProductsList = ({ data, isLoading, error, onRefetch }: ProductsList
     </div>
   );
 };
-

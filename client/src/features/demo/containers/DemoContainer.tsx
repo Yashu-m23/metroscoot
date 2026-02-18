@@ -11,12 +11,7 @@ export const DemoContainer = () => {
   return (
     <>
       <DemoHeader />
-      <ProductsList
-        data={data}
-        isLoading={isLoading}
-        error={error}
-        onRefetch={refetch}
-      />
+      <ProductsList data={data} isLoading={isLoading} error={error} onRefetch={refetch} />
     </>
   );
 };

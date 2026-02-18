@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -27,18 +27,20 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return (stored as ThemeMode) || defaultMode;
   });
 
-  const [actualTheme, setActualTheme] = useState<'light' | 'dark'>(() => {
+  const [systemTheme, setSystemTheme] = useState<'light' | 'dark'>(() => {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  // Derive actualTheme from mode and systemTheme instead of using setState in effect
+  const actualTheme = useMemo(() => {
     if (mode === 'system') {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
+      return systemTheme;
     }
     return mode === 'dark' ? 'dark' : 'light';
-  });
+  }, [mode, systemTheme]);
 
   useEffect(() => {
     if (mode !== 'system') {
-      setActualTheme(mode === 'dark' ? 'dark' : 'light');
       return;
     }
 
@@ -46,7 +48,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
-      setActualTheme(e.matches ? 'dark' : 'light');
+      setSystemTheme(e.matches ? 'dark' : 'light');
     };
 
     handleChange(mediaQuery);
@@ -81,6 +83,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
   if (context === undefined) {

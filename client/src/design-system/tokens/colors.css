@@ -114,7 +114,7 @@
 }
 
 /* Light Theme */
-[data-theme="light"] {
+[data-theme='light'] {
   /* Primary */
   --primary: var(--color-primary-500);
   --primary-hover: var(--color-primary-600);
@@ -148,7 +148,7 @@
 }
 
 /* Dark Theme */
-[data-theme="dark"] {
+[data-theme='dark'] {
   /* Primary */
   --primary: var(--color-primary-400);
   --primary-hover: var(--color-primary-300);

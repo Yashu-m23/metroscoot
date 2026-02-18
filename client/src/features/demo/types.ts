@@ -30,4 +30,3 @@ export interface ProductsListProps {
   error: Error | null;
   onRefetch: () => void;
 }
-

@@ -7,13 +7,7 @@ import type { UseDemoProductsQueryResult } from '../types';
  * Uses the API SDK to fetch 10 demo products picked across different categories
  */
 export const useDemoProductsQuery = (): UseDemoProductsQueryResult => {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['demo-products'],
     queryFn: async (): Promise<PaginatedProducts> => {
       const response = await demoProductsProductsDemoGet();
@@ -41,4 +35,3 @@ export const useDemoProductsQuery = (): UseDemoProductsQueryResult => {
     },
   };
 };
-
