@@ -2,9 +2,9 @@ name: client-ci
 
 on:
   push:
-    branches: [sdk-integration]
+    branches: [main]
   pull_request:
-    branches: [sdk-integration]
+    branches: [main]
 
 jobs:
   client:
