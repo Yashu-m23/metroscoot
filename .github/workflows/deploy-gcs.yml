@@ -49,5 +49,8 @@ jobs:
       - name: Setup gcloud
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Clear existing test files
+        run: gsutil -m rm -r gs://${{ env.BUCKET }}/test/** || true
+
       - name: Sync to GCS
         run: gsutil -m rsync -r client/dist gs://${{ env.BUCKET }}/test
