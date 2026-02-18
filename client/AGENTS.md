@@ -2,11 +2,11 @@
 
 This document provides context and guidelines for AI agents working on this React ecommerce frontend project.
 
-## 📋 Project Overview
+## Project Overview
 
 This is a modern ecommerce frontend platform built with React, TypeScript, and Vite. The application provides product browsing, cart management, checkout, and user authentication features.
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **React 19** - UI library with latest features
 - **TypeScript 5.9** - Type safety and developer experience
@@ -20,7 +20,7 @@ This is a modern ecommerce frontend platform built with React, TypeScript, and V
 - **Husky** - Git hooks
 - **lint-staged** - Pre-commit linting
 
-## 📁 Project Structure
+## Project Structure
 
 The project follows a **feature-based architecture** with clear separation of concerns:
 
@@ -60,7 +60,7 @@ client/
 └── public/                  # Static assets
 ```
 
-## 🏗️ Architecture Patterns
+## Architecture Patterns
 
 ### Feature-Based Architecture
 
@@ -80,7 +80,7 @@ The design system follows Atomic Design principles:
 - **Molecules** - Combinations of atoms (Form groups, Card headers)
 - **Organisms** - Complex components (Headers, Forms, Product cards)
 
-## 💻 Coding Conventions
+## Coding Conventions
 
 ### TypeScript
 
@@ -127,7 +127,7 @@ The design system follows Atomic Design principles:
 - Use named exports for components
 - Use default exports sparingly (mainly for pages)
 
-## 🎨 Styling Guidelines
+## Styling Guidelines
 
 ### Tailwind CSS
 
@@ -136,7 +136,7 @@ The design system follows Atomic Design principles:
 - Use semantic color tokens: `bg-background`, `text-text-primary`, etc.
 - Prefer composition over custom CSS
 
-## 🔌 API Integration
+## API Integration
 
 ### Auto-Generated SDK
 
@@ -153,14 +153,14 @@ The design system follows Atomic Design principles:
 - Use mutation functions for POST/PUT/DELETE requests
 - Handle responses and errors appropriately
 
-## 🧪 Testing
+## Testing
 
 - E2E tests in `tests/` directory using Playwright
 - Test files: `*.spec.ts`
 - Run tests: `pnpm test:e2e`
 - UI mode: `pnpm test:e2e:ui`
 
-## 🛡️ Code Quality
+## Code Quality
 
 ### ESLint
 
@@ -182,7 +182,7 @@ The design system follows Atomic Design principles:
 - Automatically formats and lints staged files
 - Hook location: `.husky/pre-commit` (in parent directory)
 
-## 🚀 Common Tasks
+## Common Tasks
 
 ### Adding a New Feature
 
@@ -220,7 +220,7 @@ The design system follows Atomic Design principles:
 4. Handle error states
 5. Transform API responses if needed
 
-## ⚠️ Important Notes
+## Important Notes
 
 ### Auto-Generated Files
 
@@ -253,7 +253,7 @@ The design system follows Atomic Design principles:
 - Configured in `tsconfig.json` and `vite.config.ts`
 - Use for all internal imports
 
-## 🔍 Quick Reference
+## Quick Reference
 
 - **Start dev server**: `pnpm dev`
 - **Build**: `pnpm build`
@@ -263,7 +263,7 @@ The design system follows Atomic Design principles:
 - **Test**: `pnpm test:e2e`
 - **Generate API types**: `pnpm openapi-ts`
 
-## 📚 Key Files to Know
+## Key Files to Know
 
 - `src/routes/index.tsx` - Route configuration
 - `src/App.tsx` - Root component
