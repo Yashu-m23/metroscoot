@@ -4,12 +4,14 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
-  base: '/test/',
+  // Use '/test/' base path for production builds (GCS bucket subfolder)
+  // Use '/' for development server
+  base: mode === 'production' ? '/test/' : '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
-});
+}));
