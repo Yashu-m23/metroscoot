@@ -1,13 +1,9 @@
-import { ThemeProvider } from './design-system/theme'
-import { Showcase } from './pages/Showcase'
-import './App.css'
+import { RouterProvider } from 'react-router-dom';
+import { router } from './routes';
+import './App.css';
 
 function App() {
-  return (
-    <ThemeProvider>
-      <Showcase />
-    </ThemeProvider>
-  )
+  return <RouterProvider router={router} />;
 }
 
-export default App
+export default App;
