@@ -409,6 +409,24 @@ export type ListProductsProductsGetResponses = {
 
 export type ListProductsProductsGetResponse = ListProductsProductsGetResponses[keyof ListProductsProductsGetResponses];
 
+export type DemoProductsProductsDemoGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/products/demo';
+};
+
+export type DemoProductsProductsDemoGetResponses = {
+    /**
+     * Response Demo Products Products Demo Get
+     *
+     * Successful Response
+     */
+    200: Array<ProductOut>;
+};
+
+export type DemoProductsProductsDemoGetResponse = DemoProductsProductsDemoGetResponses[keyof DemoProductsProductsDemoGetResponses];
+
 export type SearchProductsProductsSearchGetData = {
     body?: never;
     path?: never;
