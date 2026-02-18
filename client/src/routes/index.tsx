@@ -1,7 +1,7 @@
 import { createHashRouter } from 'react-router-dom';
 import { Showcase, DemoPage, Home } from '@/pages';
 
-const basename = import.meta.env.VITE_BASENAME ?? '/';
+const basename = import.meta.env.VITE_ROUTER_BASENAME ?? '/';
 
 export const router = createHashRouter([
   {

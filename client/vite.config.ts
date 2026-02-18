@@ -13,7 +13,7 @@ const normalizeBase = (base: string) => {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const base = normalizeBase(env.VITE_BASENAME ?? '/');
+  const base = normalizeBase(env.VITE_BASE ?? '/');
 
   return {
     plugins: [react(), tailwindcss()],
