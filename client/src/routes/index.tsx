@@ -1,8 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Showcase, DemoPage, Home } from '@/pages';
 
-const basename = import.meta.env.VITE_BASENAME ?? '/';
-
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -16,4 +14,4 @@ export const router = createBrowserRouter([
     path: '/demo',
     element: <DemoPage />,
   },
-], { basename });
+]);
