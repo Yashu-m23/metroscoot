@@ -9,13 +9,17 @@ on:
 jobs:
   client:
     runs-on: [self-hosted, gcp-ci]
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: client
     steps:
       - uses: actions/checkout@v4
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: latest
+          version: "9"
 
       - uses: actions/setup-node@v4
         with:
@@ -24,19 +28,19 @@ jobs:
           cache-dependency-path: client/pnpm-lock.yaml
 
       - name: Install deps
-        run: cd client && pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Prettier check
-        run: cd client && pnpm run format:check
+        run: pnpm run format:check
 
       - name: Lint
-        run: cd client && pnpm run lint
+        run: pnpm run lint
 
       - name: Build
-        run: cd client && pnpm run build
+        run: pnpm run build
 
       - name: Install Playwright browsers
-        run: cd client && npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run e2e tests
-        run: cd client && pnpm run test:e2e
+        run: pnpm run test:e2e
