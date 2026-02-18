@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { listProductsProductsGet } from '@/api';
+import { listProductsProductsGet } from '@/api-sdk';
 import type { UseProductsQueryResult } from '../types';
 
 /**

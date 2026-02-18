@@ -1,4 +1,4 @@
-import type { PaginatedProducts, RegisterRequest, TokenResponse } from '@/api';
+import type { PaginatedProducts, RegisterRequest, TokenResponse } from '@/api-sdk';
 
 /**
  * Result type for useProductsQuery hook

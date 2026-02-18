@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { registerAuthRegisterPost } from '@/api';
-import type { RegisterRequest, TokenResponse } from '@/api';
+import { registerAuthRegisterPost } from '@/api-sdk';
+import type { RegisterRequest, TokenResponse } from '@/api-sdk';
 import type { UseRegisterMutationResult } from '../types';
 
 /**

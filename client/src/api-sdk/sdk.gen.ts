@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddToCartCartPostData, AddToCartCartPostErrors, AddToCartCartPostResponses, CheckoutCheckoutPostData, CheckoutCheckoutPostResponses, GetCartCartGetData, GetCartCartGetResponses, GetCategoryCategoriesCategoryIdGetData, GetCategoryCategoriesCategoryIdGetErrors, GetCategoryCategoriesCategoryIdGetResponses, GetProductProductsProductIdGetData, GetProductProductsProductIdGetErrors, GetProductProductsProductIdGetResponses, ListCategoriesCategoriesGetData, ListCategoriesCategoriesGetResponses, ListOrdersCheckoutOrdersGetData, ListOrdersCheckoutOrdersGetResponses, ListProductsProductsGetData, ListProductsProductsGetErrors, ListProductsProductsGetResponses, LoginAuthLoginPostData, LoginAuthLoginPostErrors, LoginAuthLoginPostResponses, ReadCurrentUserUsersMeGetData, ReadCurrentUserUsersMeGetResponses, RegisterAuthRegisterPostData, RegisterAuthRegisterPostErrors, RegisterAuthRegisterPostResponses, RemoveFromCartCartItemIdDeleteData, RemoveFromCartCartItemIdDeleteErrors, RemoveFromCartCartItemIdDeleteResponses, SearchProductsProductsSearchGetData, SearchProductsProductsSearchGetErrors, SearchProductsProductsSearchGetResponses } from './types.gen';
+import type { AddToCartCartPostData, AddToCartCartPostErrors, AddToCartCartPostResponses, CheckoutCheckoutPostData, CheckoutCheckoutPostResponses, DemoProductsProductsDemoGetData, DemoProductsProductsDemoGetResponses, GetCartCartGetData, GetCartCartGetResponses, GetCategoryCategoriesCategoryIdGetData, GetCategoryCategoriesCategoryIdGetErrors, GetCategoryCategoriesCategoryIdGetResponses, GetProductProductsProductIdGetData, GetProductProductsProductIdGetErrors, GetProductProductsProductIdGetResponses, ListCategoriesCategoriesGetData, ListCategoriesCategoriesGetResponses, ListOrdersCheckoutOrdersGetData, ListOrdersCheckoutOrdersGetResponses, ListProductsProductsGetData, ListProductsProductsGetErrors, ListProductsProductsGetResponses, LoginAuthLoginPostData, LoginAuthLoginPostErrors, LoginAuthLoginPostResponses, ReadCurrentUserUsersMeGetData, ReadCurrentUserUsersMeGetResponses, RegisterAuthRegisterPostData, RegisterAuthRegisterPostErrors, RegisterAuthRegisterPostResponses, RemoveFromCartCartItemIdDeleteData, RemoveFromCartCartItemIdDeleteErrors, RemoveFromCartCartItemIdDeleteResponses, SearchProductsProductsSearchGetData, SearchProductsProductsSearchGetErrors, SearchProductsProductsSearchGetResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -63,6 +63,13 @@ export const readCurrentUserUsersMeGet = <ThrowOnError extends boolean = false>(
  * Returns a paginated list of products with total count. Use 'skip' and 'limit' for pagination. Optionally pass 'category_id' to filter products by category. No authentication required.
  */
 export const listProductsProductsGet = <ThrowOnError extends boolean = false>(options?: Options<ListProductsProductsGetData, ThrowOnError>) => (options?.client ?? client).get<ListProductsProductsGetResponses, ListProductsProductsGetErrors, ThrowOnError>({ url: '/products/', ...options });
+
+/**
+ * Get 10 demo products
+ *
+ * Returns 10 products picked across different categories. No pagination, no filters. Useful for landing pages or quick previews. No authentication required.
+ */
+export const demoProductsProductsDemoGet = <ThrowOnError extends boolean = false>(options?: Options<DemoProductsProductsDemoGetData, ThrowOnError>) => (options?.client ?? client).get<DemoProductsProductsDemoGetResponses, unknown, ThrowOnError>({ url: '/products/demo', ...options });
 
 /**
  * Search products by name or description
