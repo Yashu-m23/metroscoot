@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom';
 import { Showcase, DemoPage, Home } from '@/pages';
 
 export const router = createBrowserRouter([
