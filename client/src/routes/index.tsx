@@ -4,7 +4,7 @@ import { Showcase,DemoPage } from '@/pages';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: '/showcase',
     element: <Showcase />,
   },
   {
