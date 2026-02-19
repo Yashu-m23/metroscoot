@@ -12,22 +12,22 @@ export default defineConfig(({ mode }) => {
   const basePath = mode === 'production' ? `/${user}/` : '/';
 
   return {
-  plugins: [
-    react(),
-    tailwindcss(),
-    viteSingleFile({
-      overrideConfig: {
-        base: basePath,
+    plugins: [
+      react(),
+      tailwindcss(),
+      viteSingleFile({
+        overrideConfig: {
+          base: basePath,
+        },
+      }),
+    ],
+    // Use USER-based base path for production builds (GCS bucket subfolder)
+    // Use '/' for development server
+    base: basePath,
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
       },
-    }),
-  ],
-  // Use USER-based base path for production builds (GCS bucket subfolder)
-  // Use '/' for development server
-  base: basePath,
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
     },
-  },
   };
 });
