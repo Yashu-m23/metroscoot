@@ -7,7 +7,9 @@ import { BasePage } from './BasePage';
  */
 export class HomePage extends BasePage {
   /** "Proceed to Showcase" navigation button */
-  private readonly showcaseButton: Locator = this.page.getByRole('button', { name: 'Proceed to Showcase' });
+  private readonly showcaseButton: Locator = this.page.getByRole('button', {
+    name: 'Proceed to Showcase',
+  });
 
   /** "Proceed to Demo" navigation button */
   private readonly demoButton: Locator = this.page.getByRole('button', { name: 'Proceed to Demo' });

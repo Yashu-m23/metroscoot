@@ -3,42 +3,78 @@
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
 import type {
+  AddProductReviewData,
+  AddProductReviewErrors,
+  AddProductReviewResponses,
   AddToCartData,
   AddToCartErrors,
   AddToCartResponses,
+  AddToWishlistData,
+  AddToWishlistErrors,
+  AddToWishlistResponses,
+  CreateOrderData,
+  CreateOrderErrors,
+  CreateOrderResponses,
   GetCartData,
   GetCartResponses,
   GetCategoryData,
   GetCategoryErrors,
+  GetCategoryProductsData,
+  GetCategoryProductsErrors,
+  GetCategoryProductsResponses,
   GetCategoryResponses,
   GetDemoProductsData,
   GetDemoProductsResponses,
+  GetOrderData,
+  GetOrderErrors,
+  GetOrderResponses,
   GetProductData,
   GetProductErrors,
   GetProductResponses,
+  GetProductReviewsData,
+  GetProductReviewsErrors,
+  GetProductReviewsResponses,
+  GetSubCategoryData,
+  GetSubCategoryErrors,
+  GetSubCategoryResponses,
   GetUserProfileData,
   GetUserProfileResponses,
+  GetUserReviewsData,
+  GetUserReviewsErrors,
+  GetUserReviewsResponses,
+  GetWishlistData,
+  GetWishlistResponses,
   ListCategoriesData,
   ListCategoriesResponses,
+  ListOrdersByUserData,
+  ListOrdersByUserErrors,
+  ListOrdersByUserResponses,
   ListOrdersData,
   ListOrdersResponses,
   ListProductsData,
   ListProductsErrors,
   ListProductsResponses,
+  ListSubCategoriesData,
+  ListSubCategoriesErrors,
+  ListSubCategoriesResponses,
   LoginData,
   LoginErrors,
   LoginResponses,
-  PlaceOrderData,
-  PlaceOrderResponses,
   RegisterData,
   RegisterErrors,
   RegisterResponses,
   RemoveFromCartData,
   RemoveFromCartErrors,
   RemoveFromCartResponses,
+  RemoveFromWishlistData,
+  RemoveFromWishlistErrors,
+  RemoveFromWishlistResponses,
   SearchProductsData,
   SearchProductsErrors,
   SearchProductsResponses,
+  UpdateUserProfileData,
+  UpdateUserProfileErrors,
+  UpdateUserProfileResponses,
 } from './types.gen';
 
 export type Options<
@@ -95,7 +131,7 @@ export const login = <ThrowOnError extends boolean = false>(
 /**
  * Get current user profile
  *
- * Returns the profile of the currently authenticated user. Requires a valid Bearer token in the Authorization header. Returns 401 if the token is missing or invalid.
+ * Returns the profile of the currently authenticated user including saved address. Requires a valid Bearer token. Returns 401 if the token is missing or invalid.
  */
 export const getUserProfile = <ThrowOnError extends boolean = false>(
   options?: Options<GetUserProfileData, ThrowOnError>
@@ -107,9 +143,29 @@ export const getUserProfile = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * Update current user profile
+ *
+ * Updates the authenticated user's profile fields (name, phone, address). Only provided fields are updated. Requires a valid Bearer token.
+ */
+export const updateUserProfile = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateUserProfileData, ThrowOnError>
+) =>
+  (options.client ?? client).put<UpdateUserProfileResponses, UpdateUserProfileErrors, ThrowOnError>(
+    {
+      security: [{ scheme: 'bearer', type: 'http' }],
+      url: '/users/profile',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    }
+  );
+
+/**
  * List products with optional filtering and pagination
  *
- * Returns a paginated list of products with total count. Use 'skip' and 'limit' for pagination. Optionally pass 'category_id' to filter products by category. No authentication required.
+ * Returns a paginated list of products with total count. Filter by subcategory_id, category_id, price range, or minimum rating. No authentication required.
  */
 export const listProducts = <ThrowOnError extends boolean = false>(
   options?: Options<ListProductsData, ThrowOnError>
@@ -135,7 +191,7 @@ export const getDemoProducts = <ThrowOnError extends boolean = false>(
 /**
  * Search products by name or description
  *
- * Searches products where the name or description contains the query string (case-insensitive). Returns paginated results with total count. No authentication required.
+ * Searches products where the name or description contains the query string (case-insensitive). Supports price range filtering. No authentication required.
  */
 export const searchProducts = <ThrowOnError extends boolean = false>(
   options: Options<SearchProductsData, ThrowOnError>
@@ -148,7 +204,7 @@ export const searchProducts = <ThrowOnError extends boolean = false>(
 /**
  * Get a single product by ID
  *
- * Returns full details of a single product including its category name, price, stock, and image URL. No authentication required. Returns 404 if the product does not exist.
+ * Returns full details of a single product including its category, subcategory, price, rating, stock, and image URL. No authentication required. Returns 404 if the product does not exist.
  */
 export const getProduct = <ThrowOnError extends boolean = false>(
   options: Options<GetProductData, ThrowOnError>
@@ -205,37 +261,69 @@ export const removeFromCart = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * Place an order from cart
- *
- * Converts all items in the authenticated user's cart into a new order. The cart is emptied after checkout. The order total is calculated as sum of (price * quantity) for each item. Requires a valid Bearer token. Returns 400 if the cart is empty.
- */
-export const placeOrder = <ThrowOnError extends boolean = false>(
-  options?: Options<PlaceOrderData, ThrowOnError>
-) =>
-  (options?.client ?? client).post<PlaceOrderResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/checkout/',
-    ...options,
-  });
-
-/**
  * List all orders for the current user
  *
- * Returns all past orders placed by the authenticated user, including order items, totals, status, and timestamps. Requires a valid Bearer token.
+ * Returns all orders placed by the authenticated user, newest first, including items, shipping details, and status.
  */
 export const listOrders = <ThrowOnError extends boolean = false>(
   options?: Options<ListOrdersData, ThrowOnError>
 ) =>
   (options?.client ?? client).get<ListOrdersResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/checkout/orders',
+    url: '/orders/',
+    ...options,
+  });
+
+/**
+ * Create an order
+ *
+ * Creates a new order for the authenticated user. If **items** is provided in the request body, the order is built directly from those items (direct order flow). If **items** is omitted, all products in the user's cart are used and the cart is cleared after the order is placed (checkout flow). Returns 400 if no items are provided and the cart is empty. Returns 404 if any specified product_id does not exist.
+ */
+export const createOrder = <ThrowOnError extends boolean = false>(
+  options: Options<CreateOrderData, ThrowOnError>
+) =>
+  (options.client ?? client).post<CreateOrderResponses, CreateOrderErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/orders/',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * List all orders for a given user
+ *
+ * Returns all orders placed by the specified user, newest first. Requires authentication.
+ */
+export const listOrdersByUser = <ThrowOnError extends boolean = false>(
+  options: Options<ListOrdersByUserData, ThrowOnError>
+) =>
+  (options.client ?? client).get<ListOrdersByUserResponses, ListOrdersByUserErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/orders/user/{user_id}',
+    ...options,
+  });
+
+/**
+ * Get a single order
+ *
+ * Returns the full details of a specific order belonging to the authenticated user. Returns 404 if the order does not exist or belongs to another user.
+ */
+export const getOrder = <ThrowOnError extends boolean = false>(
+  options: Options<GetOrderData, ThrowOnError>
+) =>
+  (options.client ?? client).get<GetOrderResponses, GetOrderErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/orders/{order_id}',
     ...options,
   });
 
 /**
  * List all categories
  *
- * Returns all product categories. No authentication required. Use the category id to filter products via GET /products/?category_id=<id>.
+ * Returns all product categories with their image. No authentication required.
  */
 export const listCategories = <ThrowOnError extends boolean = false>(
   options?: Options<ListCategoriesData, ThrowOnError>
@@ -246,14 +334,148 @@ export const listCategories = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * Get a category with its products
+ * Get a category with its subcategories
  *
- * Returns a single category along with all products that belong to it. No authentication required. Returns 404 if the category does not exist.
+ * Returns a single category along with all its subcategories. No authentication required. Returns 404 if the category does not exist.
  */
 export const getCategory = <ThrowOnError extends boolean = false>(
   options: Options<GetCategoryData, ThrowOnError>
 ) =>
   (options.client ?? client).get<GetCategoryResponses, GetCategoryErrors, ThrowOnError>({
     url: '/categories/{category_id}',
+    ...options,
+  });
+
+/**
+ * Get all products for a category
+ *
+ * Returns a paginated list of all products belonging to the given category (via its subcategories). Returns 404 if the category does not exist. No authentication required.
+ */
+export const getCategoryProducts = <ThrowOnError extends boolean = false>(
+  options: Options<GetCategoryProductsData, ThrowOnError>
+) =>
+  (options.client ?? client).get<
+    GetCategoryProductsResponses,
+    GetCategoryProductsErrors,
+    ThrowOnError
+  >({ url: '/categories/{category_id}/products', ...options });
+
+/**
+ * List subcategories with optional category filter
+ *
+ * Returns subcategories. Optionally filter by category_id to get subcategories of a specific category. No authentication required.
+ */
+export const listSubCategories = <ThrowOnError extends boolean = false>(
+  options?: Options<ListSubCategoriesData, ThrowOnError>
+) =>
+  (options?.client ?? client).get<
+    ListSubCategoriesResponses,
+    ListSubCategoriesErrors,
+    ThrowOnError
+  >({ url: '/subcategories/', ...options });
+
+/**
+ * Get a subcategory with all its products
+ *
+ * Returns a single subcategory along with all products that belong to it. No authentication required. Returns 404 if the subcategory does not exist.
+ */
+export const getSubCategory = <ThrowOnError extends boolean = false>(
+  options: Options<GetSubCategoryData, ThrowOnError>
+) =>
+  (options.client ?? client).get<GetSubCategoryResponses, GetSubCategoryErrors, ThrowOnError>({
+    url: '/subcategories/{subcategory_id}',
+    ...options,
+  });
+
+/**
+ * Get the current user's wishlist
+ *
+ * Returns all products in the authenticated user's wishlist. Each item includes full product details. Requires a valid Bearer token.
+ */
+export const getWishlist = <ThrowOnError extends boolean = false>(
+  options?: Options<GetWishlistData, ThrowOnError>
+) =>
+  (options?.client ?? client).get<GetWishlistResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/wishlist/',
+    ...options,
+  });
+
+/**
+ * Add a product to wishlist
+ *
+ * Adds a product to the authenticated user's wishlist. If the product is already in the wishlist, returns 400. Requires a valid Bearer token. Returns 404 if the product does not exist.
+ */
+export const addToWishlist = <ThrowOnError extends boolean = false>(
+  options: Options<AddToWishlistData, ThrowOnError>
+) =>
+  (options.client ?? client).post<AddToWishlistResponses, AddToWishlistErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/wishlist/',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Remove a product from wishlist
+ *
+ * Removes a product from the authenticated user's wishlist by product ID. Requires a valid Bearer token. Returns 404 if the product is not in the wishlist.
+ */
+export const removeFromWishlist = <ThrowOnError extends boolean = false>(
+  options: Options<RemoveFromWishlistData, ThrowOnError>
+) =>
+  (options.client ?? client).delete<
+    RemoveFromWishlistResponses,
+    RemoveFromWishlistErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/wishlist/{product_id}',
+    ...options,
+  });
+
+/**
+ * Get reviews for a product
+ *
+ * Returns all reviews for the given product ordered by newest first, each including the reviewer's user_id and name. No authentication required. Returns 404 if the product does not exist.
+ */
+export const getProductReviews = <ThrowOnError extends boolean = false>(
+  options: Options<GetProductReviewsData, ThrowOnError>
+) =>
+  (options.client ?? client).get<GetProductReviewsResponses, GetProductReviewsErrors, ThrowOnError>(
+    { url: '/products/{product_id}/reviews', ...options }
+  );
+
+/**
+ * Add a review for a product
+ *
+ * Adds a review for the given product mapped to the authenticated user. Response includes user_id and reviewer name. Authentication required. Returns 404 if the product does not exist.
+ */
+export const addProductReview = <ThrowOnError extends boolean = false>(
+  options: Options<AddProductReviewData, ThrowOnError>
+) =>
+  (options.client ?? client).post<AddProductReviewResponses, AddProductReviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/products/{product_id}/reviews',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Get all reviews written by a user
+ *
+ * Returns all reviews submitted by the given user, newest first, each including the product_id and product name. No authentication required. Returns 404 if the user does not exist.
+ */
+export const getUserReviews = <ThrowOnError extends boolean = false>(
+  options: Options<GetUserReviewsData, ThrowOnError>
+) =>
+  (options.client ?? client).get<GetUserReviewsResponses, GetUserReviewsErrors, ThrowOnError>({
+    url: '/users/{user_id}/reviews',
     ...options,
   });

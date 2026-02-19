@@ -11,10 +11,14 @@ export class DemoPage extends BasePage {
   private readonly heading: Locator = this.page.getByRole('heading', { name: 'Demo Page' });
 
   /** Subtitle describing the feature */
-  private readonly description: Locator = this.page.getByText('Simple feature demonstrating clean architecture');
+  private readonly description: Locator = this.page.getByText(
+    'Simple feature demonstrating clean architecture'
+  );
 
   /** Products section heading */
-  private readonly productsHeading: Locator = this.page.getByRole('heading', { name: 'Products Data' });
+  private readonly productsHeading: Locator = this.page.getByRole('heading', {
+    name: 'Products Data',
+  });
 
   /** Refetch button inside the products section */
   private readonly refetchButton: Locator = this.page.getByRole('button', { name: 'Refetch' });

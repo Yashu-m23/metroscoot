@@ -53,12 +53,16 @@ export type CategoryOut = {
    * Description
    */
   description: string;
+  /**
+   * Image Url
+   */
+  image_url?: string;
 };
 
 /**
- * CategoryWithProducts
+ * CategoryWithSubCategories
  */
-export type CategoryWithProducts = {
+export type CategoryWithSubCategories = {
   /**
    * Id
    */
@@ -72,9 +76,63 @@ export type CategoryWithProducts = {
    */
   description: string;
   /**
-   * Products
+   * Image Url
    */
-  products?: Array<ProductOut>;
+  image_url?: string;
+  /**
+   * Subcategories
+   */
+  subcategories?: Array<SubCategoryOut>;
+};
+
+/**
+ * CreateOrderRequest
+ */
+export type CreateOrderRequest = {
+  /**
+   * Shipping Name
+   */
+  shipping_name: string;
+  /**
+   * Shipping Email
+   */
+  shipping_email: string;
+  /**
+   * Shipping Phone
+   */
+  shipping_phone: string;
+  /**
+   * Shipping Address
+   */
+  shipping_address: string;
+  /**
+   * Shipping City
+   */
+  shipping_city: string;
+  /**
+   * Shipping State
+   */
+  shipping_state: string;
+  /**
+   * Shipping Zip
+   */
+  shipping_zip: string;
+  /**
+   * Shipping Country
+   */
+  shipping_country?: string;
+  /**
+   * Total
+   *
+   * Frontend-calculated order total (used for cart/checkout flow). If omitted, total is derived from item unit_prices.
+   */
+  total?: number | null;
+  /**
+   * Items
+   *
+   * Explicit list of items to order. If omitted, the user's cart is used (checkout flow) and cleared after the order is placed.
+   */
+  items?: Array<OrderItemIn> | null;
 };
 
 /**
@@ -102,6 +160,28 @@ export type LoginRequest = {
 };
 
 /**
+ * OrderItemIn
+ */
+export type OrderItemIn = {
+  /**
+   * Product Id
+   */
+  product_id: number;
+  /**
+   * Quantity
+   *
+   * Quantity of the product.
+   */
+  quantity?: number;
+  /**
+   * Unit Price
+   *
+   * Final unit price after all frontend calculations (tax, discount, etc.).
+   */
+  unit_price: number;
+};
+
+/**
  * OrderItemOut
  */
 export type OrderItemOut = {
@@ -121,6 +201,14 @@ export type OrderItemOut = {
    * Price
    */
   price: number;
+  /**
+   * Product Name
+   */
+  product_name?: string;
+  /**
+   * Product Image
+   */
+  product_image?: string;
 };
 
 /**
@@ -131,6 +219,10 @@ export type OrderOut = {
    * Id
    */
   id: number;
+  /**
+   * User Id
+   */
+  user_id: number;
   /**
    * Total
    */
@@ -143,6 +235,38 @@ export type OrderOut = {
    * Created At
    */
   created_at: string;
+  /**
+   * Shipping Name
+   */
+  shipping_name?: string;
+  /**
+   * Shipping Email
+   */
+  shipping_email?: string;
+  /**
+   * Shipping Phone
+   */
+  shipping_phone?: string;
+  /**
+   * Shipping Address
+   */
+  shipping_address?: string;
+  /**
+   * Shipping City
+   */
+  shipping_city?: string;
+  /**
+   * Shipping State
+   */
+  shipping_state?: string;
+  /**
+   * Shipping Zip
+   */
+  shipping_zip?: string;
+  /**
+   * Shipping Country
+   */
+  shipping_country?: string;
   /**
    * Items
    */
@@ -200,17 +324,37 @@ export type ProductOut = {
    */
   price: number;
   /**
-   * Stock
+   * Original Price
    */
-  stock: number;
+  original_price?: number | null;
+  /**
+   * Rating
+   */
+  rating?: number;
+  /**
+   * Review Count
+   */
+  review_count?: number;
+  /**
+   * Brand
+   */
+  brand?: string;
   /**
    * Image Url
    */
   image_url?: string;
   /**
-   * Category Id
+   * Stock
    */
-  category_id: number;
+  stock: number;
+  /**
+   * Subcategory Id
+   */
+  subcategory_id: number;
+  /**
+   * Subcategory Name
+   */
+  subcategory_name?: string;
   /**
    * Category Name
    */
@@ -233,6 +377,118 @@ export type RegisterRequest = {
    * Full Name
    */
   full_name: string;
+};
+
+/**
+ * ReviewCreate
+ */
+export type ReviewCreate = {
+  /**
+   * Rating
+   *
+   * Rating between 1 and 5.
+   */
+  rating: number;
+  /**
+   * Review Text
+   *
+   * Review body text.
+   */
+  review_text: string;
+};
+
+/**
+ * ReviewOut
+ */
+export type ReviewOut = {
+  /**
+   * Id
+   */
+  id: number;
+  /**
+   * Product Id
+   */
+  product_id: number;
+  /**
+   * Product Name
+   */
+  product_name?: string;
+  /**
+   * User Id
+   */
+  user_id: number;
+  /**
+   * Reviewer Name
+   */
+  reviewer_name?: string;
+  /**
+   * Rating
+   */
+  rating: number;
+  /**
+   * Review Text
+   */
+  review_text: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+};
+
+/**
+ * SubCategoryOut
+ */
+export type SubCategoryOut = {
+  /**
+   * Id
+   */
+  id: number;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Description
+   */
+  description: string;
+  /**
+   * Image Url
+   */
+  image_url?: string;
+  /**
+   * Category Id
+   */
+  category_id: number;
+};
+
+/**
+ * SubCategoryWithProducts
+ */
+export type SubCategoryWithProducts = {
+  /**
+   * Id
+   */
+  id: number;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Description
+   */
+  description: string;
+  /**
+   * Image Url
+   */
+  image_url?: string;
+  /**
+   * Category Id
+   */
+  category_id: number;
+  /**
+   * Products
+   */
+  products?: Array<ProductOut>;
 };
 
 /**
@@ -269,6 +525,64 @@ export type UserOut = {
    * Is Active
    */
   is_active: boolean;
+  /**
+   * Phone
+   */
+  phone?: string;
+  /**
+   * Address
+   */
+  address?: string;
+  /**
+   * City
+   */
+  city?: string;
+  /**
+   * State
+   */
+  state?: string;
+  /**
+   * Zip Code
+   */
+  zip_code?: string;
+  /**
+   * Country
+   */
+  country?: string;
+};
+
+/**
+ * UserUpdate
+ */
+export type UserUpdate = {
+  /**
+   * Full Name
+   */
+  full_name?: string | null;
+  /**
+   * Phone
+   */
+  phone?: string | null;
+  /**
+   * Address
+   */
+  address?: string | null;
+  /**
+   * City
+   */
+  city?: string | null;
+  /**
+   * State
+   */
+  state?: string | null;
+  /**
+   * Zip Code
+   */
+  zip_code?: string | null;
+  /**
+   * Country
+   */
+  country?: string | null;
 };
 
 /**
@@ -297,6 +611,31 @@ export type ValidationError = {
   ctx?: {
     [key: string]: unknown;
   };
+};
+
+/**
+ * WishlistItemAdd
+ */
+export type WishlistItemAdd = {
+  /**
+   * Product Id
+   */
+  product_id: number;
+};
+
+/**
+ * WishlistItemOut
+ */
+export type WishlistItemOut = {
+  /**
+   * Id
+   */
+  id: number;
+  /**
+   * Product Id
+   */
+  product_id: number;
+  product: ProductOut;
 };
 
 export type RegisterData = {
@@ -365,6 +704,32 @@ export type GetUserProfileResponses = {
 
 export type GetUserProfileResponse = GetUserProfileResponses[keyof GetUserProfileResponses];
 
+export type UpdateUserProfileData = {
+  body: UserUpdate;
+  path?: never;
+  query?: never;
+  url: '/users/profile';
+};
+
+export type UpdateUserProfileErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type UpdateUserProfileError = UpdateUserProfileErrors[keyof UpdateUserProfileErrors];
+
+export type UpdateUserProfileResponses = {
+  /**
+   * Successful Response
+   */
+  200: UserOut;
+};
+
+export type UpdateUserProfileResponse =
+  UpdateUserProfileResponses[keyof UpdateUserProfileResponses];
+
 export type ListProductsData = {
   body?: never;
   path?: never;
@@ -382,11 +747,35 @@ export type ListProductsData = {
      */
     limit?: number;
     /**
+     * Subcategory Id
+     *
+     * Filter by subcategory ID.
+     */
+    subcategory_id?: number | null;
+    /**
      * Category Id
      *
-     * Filter by category ID. Omit to get all products.
+     * Filter by category ID (returns products from all subcategories of this category).
      */
     category_id?: number | null;
+    /**
+     * Price Min
+     *
+     * Minimum price filter.
+     */
+    price_min?: number | null;
+    /**
+     * Price Max
+     *
+     * Maximum price filter.
+     */
+    price_max?: number | null;
+    /**
+     * Rating Min
+     *
+     * Minimum rating filter (0–5).
+     */
+    rating_min?: number | null;
   };
   url: '/products/';
 };
@@ -450,11 +839,23 @@ export type SearchProductsData = {
      */
     limit?: number;
     /**
-     * Category Id
+     * Subcategory Id
      *
-     * Optional. Narrow search to a specific category.
+     * Optional. Narrow search to a specific subcategory.
      */
-    category_id?: number | null;
+    subcategory_id?: number | null;
+    /**
+     * Price Min
+     *
+     * Minimum price filter.
+     */
+    price_min?: number | null;
+    /**
+     * Price Max
+     *
+     * Maximum price filter.
+     */
+    price_max?: number | null;
   };
   url: '/products/search';
 };
@@ -580,27 +981,11 @@ export type RemoveFromCartResponses = {
 
 export type RemoveFromCartResponse = RemoveFromCartResponses[keyof RemoveFromCartResponses];
 
-export type PlaceOrderData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/checkout/';
-};
-
-export type PlaceOrderResponses = {
-  /**
-   * Successful Response
-   */
-  201: OrderOut;
-};
-
-export type PlaceOrderResponse = PlaceOrderResponses[keyof PlaceOrderResponses];
-
 export type ListOrdersData = {
   body?: never;
   path?: never;
   query?: never;
-  url: '/checkout/orders';
+  url: '/orders/';
 };
 
 export type ListOrdersResponses = {
@@ -613,6 +998,93 @@ export type ListOrdersResponses = {
 };
 
 export type ListOrdersResponse = ListOrdersResponses[keyof ListOrdersResponses];
+
+export type CreateOrderData = {
+  body: CreateOrderRequest;
+  path?: never;
+  query?: never;
+  url: '/orders/';
+};
+
+export type CreateOrderErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type CreateOrderError = CreateOrderErrors[keyof CreateOrderErrors];
+
+export type CreateOrderResponses = {
+  /**
+   * Successful Response
+   */
+  201: OrderOut;
+};
+
+export type CreateOrderResponse = CreateOrderResponses[keyof CreateOrderResponses];
+
+export type ListOrdersByUserData = {
+  body?: never;
+  path: {
+    /**
+     * User Id
+     */
+    user_id: number;
+  };
+  query?: never;
+  url: '/orders/user/{user_id}';
+};
+
+export type ListOrdersByUserErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type ListOrdersByUserError = ListOrdersByUserErrors[keyof ListOrdersByUserErrors];
+
+export type ListOrdersByUserResponses = {
+  /**
+   * Response Listordersbyuser
+   *
+   * Successful Response
+   */
+  200: Array<OrderOut>;
+};
+
+export type ListOrdersByUserResponse = ListOrdersByUserResponses[keyof ListOrdersByUserResponses];
+
+export type GetOrderData = {
+  body?: never;
+  path: {
+    /**
+     * Order Id
+     */
+    order_id: number;
+  };
+  query?: never;
+  url: '/orders/{order_id}';
+};
+
+export type GetOrderErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetOrderError = GetOrderErrors[keyof GetOrderErrors];
+
+export type GetOrderResponses = {
+  /**
+   * Successful Response
+   */
+  200: OrderOut;
+};
+
+export type GetOrderResponse = GetOrderResponses[keyof GetOrderResponses];
 
 export type ListCategoriesData = {
   body?: never;
@@ -657,7 +1129,285 @@ export type GetCategoryResponses = {
   /**
    * Successful Response
    */
-  200: CategoryWithProducts;
+  200: CategoryWithSubCategories;
 };
 
 export type GetCategoryResponse = GetCategoryResponses[keyof GetCategoryResponses];
+
+export type GetCategoryProductsData = {
+  body?: never;
+  path: {
+    /**
+     * Category Id
+     */
+    category_id: number;
+  };
+  query?: {
+    /**
+     * Skip
+     *
+     * Number of products to skip for pagination.
+     */
+    skip?: number;
+    /**
+     * Limit
+     *
+     * Maximum number of products to return.
+     */
+    limit?: number;
+  };
+  url: '/categories/{category_id}/products';
+};
+
+export type GetCategoryProductsErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetCategoryProductsError = GetCategoryProductsErrors[keyof GetCategoryProductsErrors];
+
+export type GetCategoryProductsResponses = {
+  /**
+   * Successful Response
+   */
+  200: PaginatedProducts;
+};
+
+export type GetCategoryProductsResponse =
+  GetCategoryProductsResponses[keyof GetCategoryProductsResponses];
+
+export type ListSubCategoriesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Category Id
+     *
+     * Filter by parent category ID.
+     */
+    category_id?: number | null;
+  };
+  url: '/subcategories/';
+};
+
+export type ListSubCategoriesErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type ListSubCategoriesError = ListSubCategoriesErrors[keyof ListSubCategoriesErrors];
+
+export type ListSubCategoriesResponses = {
+  /**
+   * Response Listsubcategories
+   *
+   * Successful Response
+   */
+  200: Array<SubCategoryOut>;
+};
+
+export type ListSubCategoriesResponse =
+  ListSubCategoriesResponses[keyof ListSubCategoriesResponses];
+
+export type GetSubCategoryData = {
+  body?: never;
+  path: {
+    /**
+     * Subcategory Id
+     */
+    subcategory_id: number;
+  };
+  query?: never;
+  url: '/subcategories/{subcategory_id}';
+};
+
+export type GetSubCategoryErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetSubCategoryError = GetSubCategoryErrors[keyof GetSubCategoryErrors];
+
+export type GetSubCategoryResponses = {
+  /**
+   * Successful Response
+   */
+  200: SubCategoryWithProducts;
+};
+
+export type GetSubCategoryResponse = GetSubCategoryResponses[keyof GetSubCategoryResponses];
+
+export type GetWishlistData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/wishlist/';
+};
+
+export type GetWishlistResponses = {
+  /**
+   * Response Getwishlist
+   *
+   * Successful Response
+   */
+  200: Array<WishlistItemOut>;
+};
+
+export type GetWishlistResponse = GetWishlistResponses[keyof GetWishlistResponses];
+
+export type AddToWishlistData = {
+  body: WishlistItemAdd;
+  path?: never;
+  query?: never;
+  url: '/wishlist/';
+};
+
+export type AddToWishlistErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type AddToWishlistError = AddToWishlistErrors[keyof AddToWishlistErrors];
+
+export type AddToWishlistResponses = {
+  /**
+   * Successful Response
+   */
+  201: WishlistItemOut;
+};
+
+export type AddToWishlistResponse = AddToWishlistResponses[keyof AddToWishlistResponses];
+
+export type RemoveFromWishlistData = {
+  body?: never;
+  path: {
+    /**
+     * Product Id
+     */
+    product_id: number;
+  };
+  query?: never;
+  url: '/wishlist/{product_id}';
+};
+
+export type RemoveFromWishlistErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type RemoveFromWishlistError = RemoveFromWishlistErrors[keyof RemoveFromWishlistErrors];
+
+export type RemoveFromWishlistResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type RemoveFromWishlistResponse =
+  RemoveFromWishlistResponses[keyof RemoveFromWishlistResponses];
+
+export type GetProductReviewsData = {
+  body?: never;
+  path: {
+    /**
+     * Product Id
+     */
+    product_id: number;
+  };
+  query?: never;
+  url: '/products/{product_id}/reviews';
+};
+
+export type GetProductReviewsErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetProductReviewsError = GetProductReviewsErrors[keyof GetProductReviewsErrors];
+
+export type GetProductReviewsResponses = {
+  /**
+   * Response Getproductreviews
+   *
+   * Successful Response
+   */
+  200: Array<ReviewOut>;
+};
+
+export type GetProductReviewsResponse =
+  GetProductReviewsResponses[keyof GetProductReviewsResponses];
+
+export type AddProductReviewData = {
+  body: ReviewCreate;
+  path: {
+    /**
+     * Product Id
+     */
+    product_id: number;
+  };
+  query?: never;
+  url: '/products/{product_id}/reviews';
+};
+
+export type AddProductReviewErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type AddProductReviewError = AddProductReviewErrors[keyof AddProductReviewErrors];
+
+export type AddProductReviewResponses = {
+  /**
+   * Successful Response
+   */
+  201: ReviewOut;
+};
+
+export type AddProductReviewResponse = AddProductReviewResponses[keyof AddProductReviewResponses];
+
+export type GetUserReviewsData = {
+  body?: never;
+  path: {
+    /**
+     * User Id
+     */
+    user_id: number;
+  };
+  query?: never;
+  url: '/users/{user_id}/reviews';
+};
+
+export type GetUserReviewsErrors = {
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetUserReviewsError = GetUserReviewsErrors[keyof GetUserReviewsErrors];
+
+export type GetUserReviewsResponses = {
+  /**
+   * Response Getuserreviews
+   *
+   * Successful Response
+   */
+  200: Array<ReviewOut>;
+};
+
+export type GetUserReviewsResponse = GetUserReviewsResponses[keyof GetUserReviewsResponses];
