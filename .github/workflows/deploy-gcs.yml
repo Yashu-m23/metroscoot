@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 5
     env:
       BUCKET: boot-41-frontend
+      USER: ${{ secrets.USER }}
 
     steps:
       - name: Checkout
@@ -31,6 +32,13 @@ jobs:
           node-version: 20
           cache: pnpm
           cache-dependency-path: client/pnpm-lock.y*ml
+      - name: Validate USER secret
+        run: |
+          if [ -z "${USER}" ]; then
+            echo "ERROR: USER secret is not set."
+            exit 1
+          fi
+
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -50,10 +58,10 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Clear existing test files
-        run: gsutil -m rm -r gs://${{ env.BUCKET }}/test/** || true
+        run: gsutil -m rm -r gs://${{ env.BUCKET }}/${{ env.USER }}/** || true
 
       - name: Sync to GCS
-        run: gsutil -m rsync -r client/dist gs://${{ env.BUCKET }}/test
+        run: gsutil -m rsync -r client/dist gs://${{ env.BUCKET }}/${{ env.USER }}
 
       - name: Disable GCS cache
-        run: gsutil -m setmeta -h "Cache-Control:no-cache, no-store, must-revalidate" gs://${{ env.BUCKET }}/test/**
+        run: gsutil -m setmeta -h "Cache-Control:no-cache, no-store, must-revalidate" gs://${{ env.BUCKET }}/${{ env.USER }}/**
