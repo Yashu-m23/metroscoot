@@ -3,7 +3,11 @@ import type { ButtonVariant, ButtonSize } from '../types';
 import { SectionHeading } from './SectionHeading';
 
 const buttonVariants: { variant: ButtonVariant; label: string; description: string }[] = [
-  { variant: 'primary', label: 'Primary', description: 'Main call-to-action. Drives the user forward.' },
+  {
+    variant: 'primary',
+    label: 'Primary',
+    description: 'Main call-to-action. Drives the user forward.',
+  },
   { variant: 'secondary', label: 'Secondary', description: 'Complements the primary action.' },
   { variant: 'success', label: 'Success', description: 'Confirms, saves, or submits.' },
   { variant: 'error', label: 'Error', description: 'Destructive or irreversible operations.' },
@@ -81,34 +85,56 @@ export const ButtonSection = () => (
 
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div className="bg-surface border border-border rounded-xl p-6">
-        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">Action bar</p>
+        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">
+          Action bar
+        </p>
         <div className="flex items-center gap-3">
-          <Button variant="primary" size="md">Save changes</Button>
-          <Button variant="ghost" size="md">Cancel</Button>
+          <Button variant="primary" size="md">
+            Save changes
+          </Button>
+          <Button variant="ghost" size="md">
+            Cancel
+          </Button>
         </div>
       </div>
 
       <div className="bg-surface border border-border rounded-xl p-6">
-        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">Destructive confirmation</p>
+        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">
+          Destructive confirmation
+        </p>
         <div className="flex items-center gap-3">
-          <Button variant="error" size="md">Delete account</Button>
-          <Button variant="ghost" size="md">Keep account</Button>
+          <Button variant="error" size="md">
+            Delete account
+          </Button>
+          <Button variant="ghost" size="md">
+            Keep account
+          </Button>
         </div>
       </div>
 
       <div className="bg-surface border border-border rounded-xl p-6">
-        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">Full width</p>
+        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">
+          Full width
+        </p>
         <Button variant="primary" size="lg" className="w-full">
           Continue to checkout
         </Button>
       </div>
 
       <div className="bg-surface border border-border rounded-xl p-6">
-        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">Button group</p>
+        <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-5">
+          Button group
+        </p>
         <div className="flex items-center gap-3">
-          <Button variant="success" size="sm">Approve</Button>
-          <Button variant="error" size="sm">Reject</Button>
-          <Button variant="secondary" size="sm">Review</Button>
+          <Button variant="success" size="sm">
+            Approve
+          </Button>
+          <Button variant="error" size="sm">
+            Reject
+          </Button>
+          <Button variant="secondary" size="sm">
+            Review
+          </Button>
         </div>
       </div>
     </div>

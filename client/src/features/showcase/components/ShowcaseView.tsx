@@ -5,9 +5,7 @@ import { ShowcaseHeader } from './ShowcaseHeader';
 import { ShowcaseSidebar } from './ShowcaseSidebar';
 import { ButtonSection } from './ButtonSection';
 
-const componentSections: ComponentSection[] = [
-  { id: 'buttons', label: 'Buttons' },
-];
+const componentSections: ComponentSection[] = [{ id: 'buttons', label: 'Buttons' }];
 
 /**
  * Root component for the Showcase feature

@@ -52,6 +52,7 @@ npx playwright install
 ### 5. Playwright MCP Server (for visual testing)
 
 Configure the Playwright MCP server in your IDE (Cursor/VS Code) to enable browser automation tools:
+
 - `browser_navigate`, `browser_snapshot`, `browser_take_screenshot`
 - `browser_click`, `browser_type`, `browser_hover`, etc.
 
@@ -115,17 +116,17 @@ client/
 
 ## Commands
 
-| Command | Description |
-|---|---|
-| `pnpm dev` | Start dev server at `http://localhost:5173` |
-| `pnpm build` | Type-check and build for production |
-| `pnpm preview` | Preview production build |
-| `pnpm lint` | Run ESLint |
-| `pnpm format` | Format with Prettier |
-| `pnpm fix` | Format + lint fix |
-| `pnpm test:e2e` | Run Playwright E2E tests |
-| `pnpm test:e2e:ui` | Run tests in interactive UI mode |
-| `pnpm openapi-ts` | Regenerate API SDK from OpenAPI schema |
+| Command            | Description                                 |
+| ------------------ | ------------------------------------------- |
+| `pnpm dev`         | Start dev server at `http://localhost:5173` |
+| `pnpm build`       | Type-check and build for production         |
+| `pnpm preview`     | Preview production build                    |
+| `pnpm lint`        | Run ESLint                                  |
+| `pnpm format`      | Format with Prettier                        |
+| `pnpm fix`         | Format + lint fix                           |
+| `pnpm test:e2e`    | Run Playwright E2E tests                    |
+| `pnpm test:e2e:ui` | Run tests in interactive UI mode            |
+| `pnpm openapi-ts`  | Regenerate API SDK from OpenAPI schema      |
 
 ## Troubleshooting
 
