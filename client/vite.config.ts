@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const user = process.env.USER ?? 'test';
   const basePath = mode === 'production' ? `/${user}/` : '/';
 
-  return {{
+  return {
   plugins: [
     react(),
     tailwindcss(),
