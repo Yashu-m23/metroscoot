@@ -1,2 +1,3 @@
-// Molecules are combinations of atoms to form more complex components
-// Add your molecule components here
+export { FormField } from './FormField';
+export { InputWithIcon } from './InputWithIcon';
+export { PasswordField } from './PasswordField';

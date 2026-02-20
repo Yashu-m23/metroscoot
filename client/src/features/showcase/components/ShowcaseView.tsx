@@ -4,8 +4,12 @@ import type { ComponentSection } from '../types';
 import { ShowcaseHeader } from './ShowcaseHeader';
 import { ShowcaseSidebar } from './ShowcaseSidebar';
 import { ButtonSection } from './ButtonSection';
+import { AuthSection } from './AuthSection';
 
-const componentSections: ComponentSection[] = [{ id: 'buttons', label: 'Buttons' }];
+const componentSections: ComponentSection[] = [
+  { id: 'buttons', label: 'Buttons' },
+  { id: 'auth', label: 'Auth' },
+];
 
 /**
  * Root component for the Showcase feature
@@ -52,6 +56,7 @@ export const ShowcaseView = () => {
 
           <div className="space-y-24">
             <ButtonSection />
+            <AuthSection />
           </div>
         </main>
       </div>
