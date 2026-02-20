@@ -12,12 +12,11 @@ React 19 + Vite + Tailwind 4 frontend with TanStack Query and a type-safe API cl
 ## Local development
 
 ```bash
-cd client
 pnpm install
-pnpm run dev   # http://localhost:5173
+pnpm -C client run dev   # http://localhost:5173
 ```
 
-The app calls the ecommerce API. To use a local backend, set the OpenAPI spec URL in `client/openapi-ts.config.ts` and run `pnpm run openapi-ts` after schema changes.
+`pnpm install` at the repo root installs client dependencies and sets up Husky pre-commit hooks.
 
 ## Auth
 
