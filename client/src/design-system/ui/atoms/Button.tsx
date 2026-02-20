@@ -27,14 +27,16 @@ const sizeClasses: Record<ButtonSize, string> = {
 };
 
 const baseClasses =
-  'inline-flex items-center justify-center rounded-lg transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2';
+  'inline-flex items-center justify-center rounded-lg transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/20';
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     { variant = 'primary', size = 'md', children, disabled = false, className = '', ...props },
     ref
   ) => {
-    const disabledClasses = disabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : '';
+    const disabledClasses = disabled
+      ? '!bg-border !text-text-tertiary cursor-not-allowed pointer-events-none opacity-100'
+      : '';
 
     const buttonClasses = clsx(
       baseClasses,

@@ -1,2 +1,2 @@
-// Organisms are complex components made of multiple molecules and atoms
-// Add your organism components here
+export { AuthCard } from './AuthCard';
+export { AuthFooter } from './AuthFooter';

@@ -116,9 +116,9 @@
 /* Light Theme */
 [data-theme='light'] {
   /* Primary */
-  --primary: var(--color-primary-500);
-  --primary-hover: var(--color-primary-600);
-  --primary-active: var(--color-primary-700);
+  --primary: var(--color-secondary-600);
+  --primary-hover: var(--color-secondary-700);
+  --primary-active: var(--color-secondary-800);
 
   /* Secondary */
   --secondary: var(--color-secondary-500);
@@ -126,7 +126,7 @@
   --secondary-active: var(--color-secondary-700);
 
   /* Background & Surface */
-  --background: #ffffff;
+  --background: #f3f4f6;
   --surface: #ffffff;
   --surface-elevated: #f9fafb;
 
