@@ -1,5 +1,5 @@
 import { expect, Locator } from '@playwright/test';
-import { BasePage } from './BasePage';
+import { BasePage } from './BasePageModel';
 
 /**
  * Demo Page Object

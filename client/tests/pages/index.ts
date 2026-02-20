@@ -1,3 +1,3 @@
-export { BasePage } from './BasePage';
-export { HomePage } from './HomePage';
-export { DemoPage } from './DemoPage';
+export { BasePage } from './BasePageModel';
+export { HomePage } from './HomePageModel';
+export { DemoPage } from './DemoPageModel';
