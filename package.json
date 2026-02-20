@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "scripts": {
+    "prepare": "pnpm -C client exec husky install .husky",
+    "postinstall": "pnpm -C client install"
+  }
+}
