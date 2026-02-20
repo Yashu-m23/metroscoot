@@ -16,6 +16,7 @@ export class SignUpPage extends BasePage {
   private readonly confirmPasswordInput: Locator = this.page.getByRole('textbox', {
     name: 'Confirm Password',
   });
+  private readonly confirmPasswordError: Locator = this.page.getByText('Passwords do not match');
   private readonly createAccountButton: Locator = this.page.getByRole('button', {
     name: 'Create Account',
   });
@@ -45,6 +46,11 @@ export class SignUpPage extends BasePage {
     await this.confirmPasswordInput.fill('password123');
   }
 
+  async fillMismatchedConfirmPassword() {
+    await this.passwordInput.fill('password123');
+    await this.confirmPasswordInput.fill('password124');
+  }
+
   async shouldEnableButton() {
     await expect(this.createAccountButton).toBeEnabled();
   }
@@ -55,5 +61,9 @@ export class SignUpPage extends BasePage {
 
   async shouldHavePasswordType(type: 'password' | 'text') {
     await expect(this.passwordInput).toHaveAttribute('type', type);
+  }
+
+  async shouldShowConfirmPasswordError() {
+    await expect(this.confirmPasswordError).toBeVisible();
   }
 }

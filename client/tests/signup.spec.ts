@@ -29,4 +29,9 @@ test.describe('Sign Up', () => {
     await signUp.togglePasswordVisibility();
     await signUp.shouldHavePasswordType('text');
   });
+
+  test('confirm password shows mismatch error', async () => {
+    await signUp.fillMismatchedConfirmPassword();
+    await signUp.shouldShowConfirmPasswordError();
+  });
 });

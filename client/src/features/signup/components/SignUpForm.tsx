@@ -13,7 +13,14 @@ import type { SignUpFormProps } from '../types';
 /**
  * Presentational Sign Up form
  */
-export const SignUpForm = ({ values, onChange, onSubmit, isValid }: SignUpFormProps) => {
+export const SignUpForm = ({
+  values,
+  onChange,
+  onSubmit,
+  isValid,
+  confirmPasswordError,
+  onConfirmPasswordTouched,
+}: SignUpFormProps) => {
   return (
     <AuthCard title="ShopHub" subtitle="Create your account to get started.">
       <form
@@ -64,6 +71,9 @@ export const SignUpForm = ({ values, onChange, onSubmit, isValid }: SignUpFormPr
           placeholder="Re-enter your password"
           value={values.confirmPassword}
           onChange={event => onChange('confirmPassword', event.target.value)}
+          onBlur={onConfirmPasswordTouched}
+          onFocus={onConfirmPasswordTouched}
+          error={confirmPasswordError}
         />
 
         <div className="flex justify-center">

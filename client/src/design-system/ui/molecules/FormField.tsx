@@ -1,5 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
+import errorIconUrl from '@/assets/icons/error.svg';
 
 interface FormFieldProps {
   label: string;
@@ -25,7 +26,12 @@ export const FormField = ({
       </label>
       {children}
       {helperText && !error ? <p className="text-xs text-text-tertiary">{helperText}</p> : null}
-      {error ? <p className="text-xs text-error">{error}</p> : null}
+      {error ? (
+        <div className="flex items-center gap-2 text-xs text-error">
+          <img src={errorIconUrl} alt="" aria-hidden="true" className="h-3.5 w-3.5" />
+          <span>{error}</span>
+        </div>
+      ) : null}
     </div>
   );
 };
