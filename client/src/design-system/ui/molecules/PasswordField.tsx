@@ -39,6 +39,7 @@ export const PasswordField = ({
           id={inputId}
           type={isVisible ? 'text' : 'password'}
           hasIcon
+          hasError={Boolean(error)}
           className={clsx('pl-10 pr-10', className)}
         />
         <IconButton

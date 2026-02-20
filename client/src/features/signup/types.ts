@@ -10,4 +10,6 @@ export interface SignUpFormProps {
   onChange: (field: keyof SignUpFormValues, value: string) => void;
   onSubmit: () => void;
   isValid: boolean;
+  confirmPasswordError?: string;
+  onConfirmPasswordTouched: () => void;
 }

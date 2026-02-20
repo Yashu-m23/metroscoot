@@ -5,11 +5,13 @@ import { Input } from '../atoms';
 interface InputWithIconProps extends React.InputHTMLAttributes<HTMLInputElement> {
   iconSrc: string;
   iconAlt?: string;
+  hasError?: boolean;
 }
 
 export const InputWithIcon = ({
   iconSrc,
   iconAlt = '',
+  hasError = false,
   className = '',
   ...props
 }: InputWithIconProps) => {
@@ -20,7 +22,7 @@ export const InputWithIcon = ({
         alt={iconAlt}
         className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
       />
-      <Input hasIcon className={clsx(className)} {...props} />
+      <Input hasIcon hasError={hasError} className={clsx(className)} {...props} />
     </div>
   );
 };

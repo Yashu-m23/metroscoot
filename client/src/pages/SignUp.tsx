@@ -1,4 +1,4 @@
-import { SignUpContainer } from '@/features/auth';
+import { SignUpContainer } from '@/features/signup';
 import { PageLayout } from '@/layouts';
 
 /**
