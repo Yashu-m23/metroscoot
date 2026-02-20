@@ -10,7 +10,7 @@ export const HomeView = () => {
   return (
     <div className="flex items-center justify-center h-screen bg-gradient-to-br from-(--color-primary-100) via-(--color-secondary-100) to-(--color-primary-200)">
       <div className="flex gap-4">
-        <h1> Frontend is cool </h1>
+        <h1> Frontend is amazing </h1>
         <Button size="lg" onClick={() => navigate('/showcase')}>
           Proceed to Showcase
         </Button>
