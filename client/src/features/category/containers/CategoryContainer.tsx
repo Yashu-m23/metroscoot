@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import { electronicsCategoryData } from '../mockData';
 import { CategoryView } from '../components/CategoryView';
+import { LaptopPlpView } from '../components/LaptopPlpView';
 import { useCategoryState } from '../hooks';
+import { laptopFilters, laptopProducts } from '../laptopData';
 
 const titleCase = (value: string) => {
   if (!value) return '';
@@ -16,6 +18,8 @@ const titleCase = (value: string) => {
 
 export const CategoryContainer = () => {
   const { slug = 'electronics' } = useParams();
+  const [searchParams] = useSearchParams();
+  const subCategory = searchParams.get('sub');
   const state = useCategoryState();
 
   const data = useMemo(() => {
@@ -34,11 +38,15 @@ export const CategoryContainer = () => {
       onToggleCategory={state.toggleCategory}
       footerCategories={footerCategories}
     >
-      <CategoryView
-        data={data}
-        favoriteIds={state.favoriteIds}
-        onToggleFavorite={state.toggleFavorite}
-      />
+      {slug === 'electronics' && subCategory === 'laptops' ? (
+        <LaptopPlpView title="Laptops" filters={laptopFilters} products={laptopProducts} />
+      ) : (
+        <CategoryView
+          data={data}
+          favoriteIds={state.favoriteIds}
+          onToggleFavorite={state.toggleFavorite}
+        />
+      )}
     </ShopShell>
   );
 };
