@@ -5,7 +5,7 @@ import type { SignUpSuccessCardProps } from '../types';
 /**
  * Presentational component for Sign Up Success
  */
-export const SignUpSuccessCard = ({}: SignUpSuccessCardProps) => {
+export const SignUpSuccessCard = (_props: SignUpSuccessCardProps) => {
   return (
     <AuthCard
       title="Welcome to ShopHub!"

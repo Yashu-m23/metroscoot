@@ -1,1 +1,1 @@
-export interface SignUpSuccessCardProps {}
+export type SignUpSuccessCardProps = Record<string, never>;
