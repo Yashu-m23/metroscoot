@@ -1,0 +1,1 @@
+export { SignUpSuccessCard } from './SignUpSuccessCard';
