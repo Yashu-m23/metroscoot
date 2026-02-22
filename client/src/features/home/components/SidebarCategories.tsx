@@ -6,6 +6,7 @@ import categoryPlaneUrl from '@/assets/icons/category-plane.svg';
 import categoryTagUrl from '@/assets/icons/category-tag.svg';
 import chevronDownUrl from '@/assets/icons/chevron-down.svg';
 import collapseLeftUrl from '@/assets/icons/collapse-left.svg';
+import { Link } from 'react-router-dom';
 import { IconCircleButton } from '@/design-system';
 
 interface SidebarCategoriesProps {
@@ -81,7 +82,17 @@ export const SidebarCategories = ({
               >
                 <span className="flex items-center gap-3">
                   <img src={category.icon} alt="" aria-hidden="true" className="h-4 w-4" />
-                  <span className={clsx(isCollapsed && 'sr-only')}>{category.name}</span>
+                  {category.name === 'Electronics' ? (
+                    <Link
+                      to="/category/electronics"
+                      className={clsx(isCollapsed && 'sr-only')}
+                      onClick={event => event.stopPropagation()}
+                    >
+                      {category.name}
+                    </Link>
+                  ) : (
+                    <span className={clsx(isCollapsed && 'sr-only')}>{category.name}</span>
+                  )}
                 </span>
                 <img
                   src={chevronDownUrl}
@@ -96,9 +107,18 @@ export const SidebarCategories = ({
               </button>
               {category.children && isExpanded && !isCollapsed ? (
                 <div className="ml-10 mt-2 space-y-2 text-sm text-text-secondary">
-                  {category.children.map(child => (
-                    <div key={child}>{child}</div>
-                  ))}
+                  {category.children.map(child => {
+                    const childSlug = child.toLowerCase();
+                    return (
+                      <Link
+                        key={child}
+                        to={`/category/electronics?sub=${childSlug}`}
+                        className="block w-full text-left"
+                      >
+                        {child}
+                      </Link>
+                    );
+                  })}
                 </div>
               ) : null}
             </div>

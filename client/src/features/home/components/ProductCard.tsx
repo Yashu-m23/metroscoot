@@ -10,6 +10,8 @@ interface ProductCardProps {
   onToggleFavorite?: (id: string) => void;
   onClick?: (id: string) => void;
   className?: string;
+  imageClassName?: string;
+  contentClassName?: string;
 }
 
 export const ProductCard = ({
@@ -18,6 +20,8 @@ export const ProductCard = ({
   onToggleFavorite,
   onClick,
   className = '',
+  imageClassName = '',
+  contentClassName = '',
 }: ProductCardProps) => {
   return (
     <div
@@ -34,7 +38,7 @@ export const ProductCard = ({
         className
       )}
     >
-      <div className="relative h-[266px] bg-surface">
+      <div className={clsx('relative h-[266px] bg-surface', imageClassName)}>
         <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
         <div className="absolute left-4 top-4">
           {item.tag ? <Pill className="bg-primary/15 text-primary">{item.tag}</Pill> : null}
@@ -57,7 +61,7 @@ export const ProductCard = ({
           </IconCircleButton>
         </div>
       </div>
-      <div className="px-4 py-4 space-y-2">
+      <div className={clsx('px-4 py-4 space-y-2', contentClassName)}>
         <h3 className="text-base font-semibold text-text-primary">{item.title}</h3>
         <div className="flex items-center gap-2 text-sm text-text-secondary">
           <img src={starIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />

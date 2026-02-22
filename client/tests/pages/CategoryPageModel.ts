@@ -5,7 +5,7 @@ import { BasePage } from './BasePageModel';
  * Category Page Object
  */
 export class CategoryPage extends BasePage {
-  private readonly heading: Locator = this.page.getByRole('heading', { name: /Category:/ });
+  private readonly heading: Locator = this.page.getByRole('heading', { name: /Explore/i });
 
   async shouldBeVisible() {
     await expect(this.heading).toBeVisible();

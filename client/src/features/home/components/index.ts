@@ -1,4 +1,3 @@
-export { HomeView } from './HomeView';
 export { HeaderBar } from './HeaderBar';
 export { SidebarCategories } from './SidebarCategories';
 export { HeroBanner } from './HeroBanner';
@@ -10,3 +9,6 @@ export { TrendingProducts } from './TrendingProducts';
 export { QuickAccess } from './QuickAccess';
 export { Footer } from './Footer';
 export { SearchDropdown } from './SearchDropdown';
+export { ShopShell } from './ShopShell';
+export { TopBar } from './TopBar';
+export { HomeView } from './HomeView';
