@@ -1,0 +1,46 @@
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import { ShopShell } from '@/features/home/components/ShopShell';
+import { footerCategories } from '@/features/home/mockData';
+import { electronicsCategoryData } from '../mockData';
+import { CategoryView } from '../components/CategoryView';
+import { useCategoryState } from '../hooks';
+
+const titleCase = (value: string) => {
+  if (!value) return '';
+  return value
+    .split('-')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
+export const CategoryContainer = () => {
+  const { slug = 'electronics' } = useParams();
+  const state = useCategoryState();
+
+  const data = useMemo(() => {
+    return {
+      ...electronicsCategoryData,
+      slug,
+      title: titleCase(slug),
+    };
+  }, [slug]);
+
+  return (
+    <ShopShell
+      isSidebarCollapsed={state.isSidebarCollapsed}
+      expandedCategory={state.expandedCategory}
+      onToggleCollapse={() => state.setIsSidebarCollapsed(!state.isSidebarCollapsed)}
+      onToggleCategory={state.toggleCategory}
+      footerCategories={footerCategories}
+    >
+      <CategoryView
+        data={data}
+        favoriteIds={state.favoriteIds}
+        onToggleFavorite={state.toggleFavorite}
+      />
+    </ShopShell>
+  );
+};
+
+export default CategoryContainer;

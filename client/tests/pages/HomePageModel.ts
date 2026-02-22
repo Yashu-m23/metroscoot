@@ -12,7 +12,9 @@ export class HomePage extends BasePage {
   private readonly sidebarHeading: Locator = this.page
     .getByText('Categories', { exact: true })
     .first();
-  private readonly viewAllFeatured: Locator = this.page.getByRole('link', { name: 'View All' }).first();
+  private readonly viewAllFeatured: Locator = this.page
+    .getByRole('link', { name: 'View All' })
+    .first();
 
   async goto() {
     await super.goto('/');

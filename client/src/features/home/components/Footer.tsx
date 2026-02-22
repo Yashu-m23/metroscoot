@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import appStoreBadgeUrl from '@/assets/icons/app-store-badge.svg';
 import googlePlayBadgeUrl from '@/assets/icons/google-play-badge.svg';
+import whatsappIconUrl from '@/assets/icons/whatsapp.svg';
+import phoneIconUrl from '@/assets/icons/phone.svg';
 
 interface FooterProps {
   categories: string[];
@@ -16,10 +18,22 @@ export const Footer = ({ categories }: FooterProps) => {
             <div className="mt-8 space-y-6">
               <div>
                 <h4 className="text-lg font-semibold">Contact Us</h4>
-                <p className="mt-2 text-sm">Whats App</p>
-                <p className="text-sm">+1 202-918-2132</p>
-                <p className="mt-4 text-sm">Call Us</p>
-                <p className="text-sm">+1 202-918-2132</p>
+                <div className="mt-4 space-y-4 text-sm">
+                  <div className="flex items-start gap-3">
+                    <img src={whatsappIconUrl} alt="" aria-hidden="true" className="h-6 w-6" />
+                    <div>
+                      <p>Whats App</p>
+                      <p className="text-sm">+1 202-918-2132</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <img src={phoneIconUrl} alt="" aria-hidden="true" className="h-6 w-6" />
+                    <div>
+                      <p>Call Us</p>
+                      <p className="text-sm">+1 202-918-2132</p>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div>
                 <h4 className="text-lg font-semibold">Download App</h4>

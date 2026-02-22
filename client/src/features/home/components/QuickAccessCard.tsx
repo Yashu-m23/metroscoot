@@ -23,7 +23,13 @@ const statusClasses: Record<string, string> = {
   Processing: 'bg-gray-100 text-gray-600',
 };
 
-export const QuickAccessCard = ({ title, icon, items, linkText, className = '' }: QuickAccessCardProps) => {
+export const QuickAccessCard = ({
+  title,
+  icon,
+  items,
+  linkText,
+  className = '',
+}: QuickAccessCardProps) => {
   return (
     <div className={clsx('rounded-[14px] border border-border bg-white p-6 shadow-sm', className)}>
       <div className="flex items-center gap-3 text-lg font-semibold text-text-primary">
@@ -44,7 +50,9 @@ export const QuickAccessCard = ({ title, icon, items, linkText, className = '' }
               <p className="text-sm font-medium text-text-primary">{item.label}</p>
               {item.meta ? <p className="text-xs text-text-tertiary">{item.meta}</p> : null}
             </div>
-            {item.price ? <span className="text-sm font-semibold text-text-primary">{item.price}</span> : null}
+            {item.price ? (
+              <span className="text-sm font-semibold text-text-primary">{item.price}</span>
+            ) : null}
             {item.status ? (
               <span
                 className={clsx(
@@ -59,10 +67,16 @@ export const QuickAccessCard = ({ title, icon, items, linkText, className = '' }
         ))}
       </div>
       {linkText ? (
-        <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
+        <button
+          type="button"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary"
+          onClick={() => {
+            // placeholder
+          }}
+        >
           <span>{linkText}</span>
           <img src={arrowRightUrl} alt="" aria-hidden="true" className="h-3 w-3" />
-        </div>
+        </button>
       ) : null}
     </div>
   );
