@@ -9,10 +9,19 @@ import ProductView from '../components/ProductView';
 export const ProductContainer = () => {
   const [searchParams] = useSearchParams();
   const stockOverride = searchParams.get('stock');
+  const stockStatus =
+    stockOverride === 'low'
+      ? 'low'
+      : stockOverride === 'out'
+        ? 'out'
+        : stockOverride === 'in'
+          ? 'in'
+          : productDetail.inStock
+            ? 'in'
+            : 'out';
   const resolvedProduct = {
     ...productDetail,
-    inStock:
-      stockOverride === 'in' ? true : stockOverride === 'out' ? false : productDetail.inStock,
+    inStock: stockStatus !== 'out',
   };
   const state = useProductState(resolvedProduct);
   const categoryState = useCategoryState();
@@ -29,6 +38,7 @@ export const ProductContainer = () => {
     >
       <ProductView
         product={resolvedProduct}
+        stockStatus={stockStatus}
         breakdown={ratingBreakdown}
         reviews={reviews}
         recentlyViewed={recentlyViewed}

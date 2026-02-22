@@ -6,9 +6,16 @@ interface VariantSelectorProps {
   options: ProductVariantOption[];
   selectedId: string;
   onChange: (option: ProductVariantOption) => void;
+  selectedBadgeText?: string;
 }
 
-export const VariantSelector = ({ label, options, selectedId, onChange }: VariantSelectorProps) => {
+export const VariantSelector = ({
+  label,
+  options,
+  selectedId,
+  onChange,
+  selectedBadgeText,
+}: VariantSelectorProps) => {
   return (
     <div className="space-y-3">
       <p className="text-sm font-semibold text-text-tertiary">
@@ -31,6 +38,11 @@ export const VariantSelector = ({ label, options, selectedId, onChange }: Varian
             disabled={option.disabled}
           >
             <span className={option.disabled ? 'opacity-50' : ''}>{option.label}</span>
+            {option.id === selectedId && selectedBadgeText ? (
+              <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#DC2626] text-xs font-semibold text-white">
+                {selectedBadgeText}
+              </span>
+            ) : null}
             {option.disabled ? (
               <span className="pointer-events-none absolute inset-0">
                 <span className="absolute left-0 right-0 top-1/2 h-[2px] -rotate-12 bg-[#9CA3AF]" />

@@ -4,11 +4,13 @@ import shareIconUrl from '@/assets/icons/share.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
 import type { ProductDetail, ProductVariantOption } from '../types';
 import alertIconUrl from '@/assets/icons/alert-circle.svg';
+import alertAmberIconUrl from '@/assets/icons/alert-circle-amber.svg';
 import VariantSelector from './VariantSelector';
 import ColorSelector from './ColorSelector';
 
 interface ProductInfoProps {
   product: ProductDetail;
+  stockStatus: 'in' | 'out' | 'low';
   selectedRam: ProductVariantOption;
   selectedStorage: ProductVariantOption;
   selectedProcessor: ProductVariantOption;
@@ -37,6 +39,7 @@ const renderStars = (rating: number) => {
 
 export const ProductInfo = ({
   product,
+  stockStatus,
   selectedRam,
   selectedStorage,
   selectedProcessor,
@@ -46,6 +49,10 @@ export const ProductInfo = ({
   onSelectProcessor,
   onSelectColor,
 }: ProductInfoProps) => {
+  const isInStock = stockStatus === 'in';
+  const isOutOfStock = stockStatus === 'out';
+  const isLowStock = stockStatus === 'low';
+
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between">
@@ -89,8 +96,8 @@ export const ProductInfo = ({
         </span>
       </div>
       <p className="text-sm text-text-tertiary">{product.emiText}</p>
-      {product.inStock ? <p className="text-sm text-[#16A34A]">{product.stockText}</p> : null}
-      {!product.inStock ? (
+      {isInStock ? <p className="text-sm text-[#16A34A]">{product.stockText}</p> : null}
+      {isOutOfStock ? (
         <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#EF4444]">
           <div className="flex items-center gap-2 font-semibold">
             <img src={alertIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
@@ -101,11 +108,26 @@ export const ProductInfo = ({
           </p>
         </div>
       ) : null}
+      {isLowStock ? (
+        <div className="rounded-[12px] border border-[#FED7AA] bg-[#FFF7ED] p-4 text-sm text-[#9A3412]">
+          <div className="flex items-center gap-2 font-semibold">
+            <img src={alertAmberIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
+            Low Stock Alert
+            <span className="rounded-full bg-[#DC2626] px-3 py-1 text-xs font-semibold text-white">
+              Only 2 left
+            </span>
+          </div>
+          <p className="mt-2 text-sm text-[#9A3412]">
+            Hurry! Limited stock available. Order soon to avoid missing out.
+          </p>
+        </div>
+      ) : null}
       <VariantSelector
         label="RAM"
         options={product.ramOptions}
         selectedId={selectedRam.id}
         onChange={onSelectRam}
+        selectedBadgeText={isLowStock ? '2' : undefined}
       />
       <VariantSelector
         label="Storage"
@@ -113,7 +135,7 @@ export const ProductInfo = ({
         selectedId={selectedStorage.id}
         onChange={onSelectStorage}
       />
-      {product.inStock ? (
+      {isInStock ? (
         <div className="space-y-2">
           <p className="text-sm font-semibold text-text-tertiary">
             Processor: <span className="text-primary">{selectedProcessor.value}</span>
@@ -136,7 +158,7 @@ export const ProductInfo = ({
           </div>
         </div>
       ) : null}
-      {product.inStock ? (
+      {isInStock ? (
         <ColorSelector
           label="Color"
           options={product.colors}

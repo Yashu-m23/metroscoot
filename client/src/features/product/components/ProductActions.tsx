@@ -5,13 +5,16 @@ import boxOutlineUrl from '@/assets/icons/box-outline.svg';
 
 interface ProductActionsProps {
   onAddToCart: () => void;
-  inStock: boolean;
+  stockStatus: 'in' | 'out' | 'low';
 }
 
-export const ProductActions = ({ onAddToCart, inStock }: ProductActionsProps) => {
+export const ProductActions = ({ onAddToCart, stockStatus }: ProductActionsProps) => {
+  const isInStock = stockStatus === 'in';
+  const isLowStock = stockStatus === 'low';
+
   return (
     <div className="space-y-3">
-      {inStock ? (
+      {isInStock || isLowStock ? (
         <>
           <button
             type="button"
@@ -21,16 +24,18 @@ export const ProductActions = ({ onAddToCart, inStock }: ProductActionsProps) =>
             <img src={cartIconUrl} alt="" aria-hidden="true" className="h-5 w-5" />
             Add to Cart
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              // placeholder
-            }}
-            className="flex h-[56px] w-full items-center justify-center gap-3 rounded-[8px] bg-[#16A34A] text-sm font-semibold text-white"
-          >
-            <img src={boltIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
-            Buy Now
-          </button>
+          {isInStock ? (
+            <button
+              type="button"
+              onClick={() => {
+                // placeholder
+              }}
+              className="flex h-[56px] w-full items-center justify-center gap-3 rounded-[8px] bg-[#16A34A] text-sm font-semibold text-white"
+            >
+              <img src={boltIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
+              Buy Now
+            </button>
+          ) : null}
         </>
       ) : (
         <>
@@ -51,7 +56,7 @@ export const ProductActions = ({ onAddToCart, inStock }: ProductActionsProps) =>
           </button>
         </>
       )}
-      {inStock ? (
+      {isInStock ? (
         <button
           type="button"
           onClick={() => {

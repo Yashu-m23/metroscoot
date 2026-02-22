@@ -13,6 +13,7 @@ import type { ProductVariantOption } from '../types';
 
 interface ProductViewProps {
   product: ProductDetail;
+  stockStatus: 'in' | 'out' | 'low';
   breakdown: RatingBreakdown[];
   reviews: ReviewItem[];
   recentlyViewed: RecentlyViewedItem[];
@@ -31,6 +32,7 @@ interface ProductViewProps {
 
 export const ProductView = ({
   product,
+  stockStatus,
   breakdown,
   reviews,
   recentlyViewed,
@@ -48,7 +50,7 @@ export const ProductView = ({
 }: ProductViewProps) => {
   return (
     <div className="mx-auto max-w-[1183px] px-6 py-6">
-      <ProductStockBar inStock={product.inStock} />
+      <ProductStockBar stockStatus={stockStatus} />
       <div className="relative mt-4">
         <AddToCartToast isOpen={showToast} onClose={onCloseToast} />
       </div>
@@ -63,11 +65,12 @@ export const ProductView = ({
               { label: 'Dell XPS 15' },
             ]}
           />
-          <ProductGallery images={product.gallery} inStock={product.inStock} />
+          <ProductGallery images={product.gallery} stockStatus={stockStatus} />
         </div>
         <div className="space-y-6">
           <ProductInfo
             product={product}
+            stockStatus={stockStatus}
             selectedRam={selectedRam}
             selectedStorage={selectedStorage}
             selectedProcessor={selectedProcessor}
@@ -78,13 +81,13 @@ export const ProductView = ({
             onSelectColor={onSelectColor}
           />
           <div className="space-y-6">
-            {product.inStock ? <DeliveryCheck /> : null}
-            <ProductActions onAddToCart={onAddToCart} inStock={product.inStock} />
-            {product.inStock ? <ProductBenefits /> : null}
+            {stockStatus === 'in' ? <DeliveryCheck /> : null}
+            <ProductActions onAddToCart={onAddToCart} stockStatus={stockStatus} />
+            {stockStatus === 'in' ? <ProductBenefits /> : null}
           </div>
         </div>
       </div>
-      {product.inStock ? (
+      {stockStatus === 'in' ? (
         <ProductReviews
           rating={product.rating}
           reviewCount={product.reviewCount}
@@ -92,7 +95,7 @@ export const ProductView = ({
           reviews={reviews}
         />
       ) : null}
-      {product.inStock ? (
+      {stockStatus === 'in' ? (
         <RecentlyViewed
           items={recentlyViewed}
           onItemClick={() => {

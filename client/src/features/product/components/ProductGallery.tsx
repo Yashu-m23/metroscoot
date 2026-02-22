@@ -4,10 +4,13 @@ import boxOutlineUrl from '@/assets/icons/box-outline.svg';
 
 interface ProductGalleryProps {
   images: string[];
-  inStock: boolean;
+  stockStatus: 'in' | 'out' | 'low';
 }
 
-export const ProductGallery = ({ images, inStock }: ProductGalleryProps) => {
+export const ProductGallery = ({ images, stockStatus }: ProductGalleryProps) => {
+  const isOutOfStock = stockStatus === 'out';
+  const showThumbnails = stockStatus === 'in';
+
   return (
     <div className="rounded-[12px] border border-border bg-white p-6">
       <div className="relative flex h-[380px] items-center justify-center">
@@ -15,9 +18,9 @@ export const ProductGallery = ({ images, inStock }: ProductGalleryProps) => {
           src={images[0]}
           alt="Product"
           className="h-full w-full rounded-[12px] object-cover"
-          style={{ opacity: inStock ? 1 : 0.4 }}
+          style={{ opacity: isOutOfStock ? 0.4 : 1 }}
         />
-        {!inStock ? (
+        {isOutOfStock ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-text-secondary">
             <img src={boxOutlineUrl} alt="" aria-hidden="true" className="h-12 w-12" />
             <p className="mt-2 text-lg font-semibold text-text-primary">Out of Stock</p>
@@ -25,7 +28,7 @@ export const ProductGallery = ({ images, inStock }: ProductGalleryProps) => {
           </div>
         ) : null}
       </div>
-      {inStock ? (
+      {showThumbnails ? (
         <div className="mt-4 flex gap-3">
           {images.slice(0, 5).map((image, index) => (
             <button
