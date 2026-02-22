@@ -67,10 +67,16 @@ export const QuickAccessCard = ({
         ))}
       </div>
       {linkText ? (
-        <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary">
+        <button
+          type="button"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary"
+          onClick={() => {
+            // placeholder
+          }}
+        >
           <span>{linkText}</span>
           <img src={arrowRightUrl} alt="" aria-hidden="true" className="h-3 w-3" />
-        </div>
+        </button>
       ) : null}
     </div>
   );

@@ -1,14 +1,30 @@
+import { useState } from 'react';
 import avatarUrl from '@/assets/icons/avatar.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
 import cartIconUrl from '@/assets/icons/cart.svg';
 import { Badge, SearchInput } from '@/design-system';
+import { SearchDropdown } from './SearchDropdown';
 
 export const HeaderBar = () => {
+  const [searchValue, setSearchValue] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
   return (
     <div className="flex min-h-[42px] flex-col gap-4 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
       <div className="hidden lg:block" />
-      <div className="w-full lg:w-[576px] lg:justify-self-center">
-        <SearchInput placeholder="Search products..." />
+      <div className="relative w-full lg:w-[576px] lg:justify-self-center">
+        <SearchInput
+          placeholder="Search products..."
+          value={searchValue}
+          onChange={event => setSearchValue(event.target.value)}
+          onFocus={() => setIsDropdownOpen(true)}
+        />
+        <SearchDropdown
+          isOpen={isDropdownOpen}
+          onSelect={value => setSearchValue(value)}
+          onClose={() => setIsDropdownOpen(false)}
+          inputValue={searchValue}
+        />
       </div>
       <div className="z-10 flex items-center gap-6 lg:justify-self-end">
         <button

@@ -9,3 +9,4 @@ export { ImpactBanner } from './ImpactBanner';
 export { TrendingProducts } from './TrendingProducts';
 export { QuickAccess } from './QuickAccess';
 export { Footer } from './Footer';
+export { SearchDropdown } from './SearchDropdown';
