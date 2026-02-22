@@ -1,5 +1,14 @@
 import { createHashRouter } from 'react-router-dom';
-import { Showcase, DemoPage, Home, SignUp, SignUpSuccess, SignIn, SignInSuccess } from '@/pages';
+import {
+  Showcase,
+  DemoPage,
+  Home,
+  SignUp,
+  SignUpSuccess,
+  SignIn,
+  SignInSuccess,
+  Category,
+} from '@/pages';
 
 export const router = createHashRouter([
   {
@@ -29,5 +38,9 @@ export const router = createHashRouter([
   {
     path: '/signin-success',
     element: <SignInSuccess />,
+  },
+  {
+    path: '/category/:slug',
+    element: <Category />,
   },
 ]);

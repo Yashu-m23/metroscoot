@@ -3,40 +3,28 @@ import { BasePage } from './BasePageModel';
 
 /**
  * Home Page Object
- *
  */
 export class HomePage extends BasePage {
-  /** "Proceed to Showcase" navigation button */
-  private readonly showcaseButton: Locator = this.page.getByRole('button', {
-    name: 'Proceed to Showcase',
+  private readonly searchInput: Locator = this.page.getByPlaceholder('Search products...');
+  private readonly featuredHeading: Locator = this.page.getByRole('heading', {
+    name: 'Featured Products',
   });
-
-  /** "Proceed to Demo" navigation button */
-  private readonly demoButton: Locator = this.page.getByRole('button', { name: 'Proceed to Demo' });
-
-  // ── Actions ──────────────────────────────────────────────
+  private readonly sidebarHeading: Locator = this.page
+    .getByText('Categories', { exact: true })
+    .first();
+  private readonly viewAllFeatured: Locator = this.page.getByRole('link', { name: 'View All' }).first();
 
   async goto() {
     await super.goto('/');
   }
 
-  async navigateToDemo() {
-    await this.demoButton.click();
-  }
-
-  async navigateToShowcase() {
-    await this.showcaseButton.click();
-  }
-
-  // ── Assertions ───────────────────────────────────────────
-
   async shouldBeVisible() {
-    await expect(this.showcaseButton).toBeVisible();
-    await expect(this.demoButton).toBeVisible();
+    await expect(this.searchInput).toBeVisible();
+    await expect(this.featuredHeading).toBeVisible();
+    await expect(this.sidebarHeading).toBeVisible();
   }
 
-  async shouldHaveButtonsEnabled() {
-    await expect(this.showcaseButton).toBeEnabled();
-    await expect(this.demoButton).toBeEnabled();
+  async clickViewAllFeatured() {
+    await this.viewAllFeatured.click();
   }
 }

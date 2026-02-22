@@ -1,1 +1,11 @@
 export { HomeView } from './HomeView';
+export { HeaderBar } from './HeaderBar';
+export { SidebarCategories } from './SidebarCategories';
+export { HeroBanner } from './HeroBanner';
+export { FeaturedProducts } from './FeaturedProducts';
+export { PromoSlider } from './PromoSlider';
+export { CategoryGrid } from './CategoryGrid';
+export { ImpactBanner } from './ImpactBanner';
+export { TrendingProducts } from './TrendingProducts';
+export { QuickAccess } from './QuickAccess';
+export { Footer } from './Footer';
