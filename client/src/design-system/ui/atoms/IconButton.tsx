@@ -9,7 +9,7 @@ const baseClasses =
   'inline-flex items-center justify-center rounded-md p-1 text-text-secondary hover:text-text-primary hover:bg-surface-elevated focus:outline-none focus:ring-2 focus:ring-primary/20';
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ label, className = '', ...props }, ref) => {
+  ({ label, className = '', children, ...props }, ref) => {
     return (
       <button
         ref={ref}
@@ -17,7 +17,9 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
         aria-label={label}
         className={clsx(baseClasses, className)}
         {...props}
-      />
+      >
+        {children}
+      </button>
     );
   }
 );

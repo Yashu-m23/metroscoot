@@ -1,5 +1,5 @@
-import { HomeView } from '@/features/home';
+import { HomeContainer } from '@/features/home';
 
 export function Home() {
-  return <HomeView />;
+  return <HomeContainer />;
 }

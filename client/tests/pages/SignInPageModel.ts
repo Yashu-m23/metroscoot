@@ -15,9 +15,7 @@ export class SignInPage extends BasePage {
     exact: true,
   });
   private readonly signInButton: Locator = this.page.getByRole('button', { name: 'Sign In' });
-  private readonly emailError: Locator = this.page.getByText(
-    'Please enter a valid email address'
-  );
+  private readonly emailError: Locator = this.page.getByText('Please enter a valid email address');
   private readonly togglePasswordButton: Locator = this.page
     .getByRole('button', {
       name: 'Show password',
