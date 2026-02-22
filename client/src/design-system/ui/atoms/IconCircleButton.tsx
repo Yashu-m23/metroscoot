@@ -17,7 +17,12 @@ const baseClasses =
 export const IconCircleButton = React.forwardRef<HTMLButtonElement, IconCircleButtonProps>(
   ({ size = 'md', className = '', children, ...props }, ref) => {
     return (
-      <button ref={ref} type="button" className={clsx(baseClasses, sizeClasses[size], className)} {...props}>
+      <button
+        ref={ref}
+        type="button"
+        className={clsx(baseClasses, sizeClasses[size], className)}
+        {...props}
+      >
         {children}
       </button>
     );

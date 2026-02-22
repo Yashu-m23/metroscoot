@@ -11,7 +11,9 @@ export const ImpactBanner = () => {
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="relative flex h-full flex-col items-center justify-center px-8 text-center text-white">
-          <h3 className="text-2xl font-semibold">We&apos;re on a Mission To Clean Up the Industry</h3>
+          <h3 className="text-2xl font-semibold">
+            We&apos;re on a Mission To Clean Up the Industry
+          </h3>
           <p className="mt-2 text-sm text-white/80">
             Read about our progress in our latest Impact Report.
           </p>

@@ -12,7 +12,12 @@ const baseClasses =
 export const SearchInput = ({ className = '', ...props }: SearchInputProps) => {
   return (
     <div className="relative">
-      <img src={searchIconUrl} alt="" aria-hidden="true" className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" />
+      <img
+        src={searchIconUrl}
+        alt=""
+        aria-hidden="true"
+        className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2"
+      />
       <input className={clsx(baseClasses, className)} {...props} />
     </div>
   );

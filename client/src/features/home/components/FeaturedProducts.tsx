@@ -8,7 +8,11 @@ interface FeaturedProductsProps {
   onToggleFavorite: (id: string) => void;
 }
 
-export const FeaturedProducts = ({ items, favoriteIds, onToggleFavorite }: FeaturedProductsProps) => {
+export const FeaturedProducts = ({
+  items,
+  favoriteIds,
+  onToggleFavorite,
+}: FeaturedProductsProps) => {
   return (
     <section className="pt-12">
       <div className="flex items-center justify-between">

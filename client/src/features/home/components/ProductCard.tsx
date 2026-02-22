@@ -67,7 +67,9 @@ export const ProductCard = ({
         <div className="flex items-center gap-3">
           <span className="text-lg font-semibold text-text-primary">${item.price.toFixed(2)}</span>
           {item.oldPrice ? (
-            <span className="text-sm text-text-tertiary line-through">${item.oldPrice.toFixed(2)}</span>
+            <span className="text-sm text-text-tertiary line-through">
+              ${item.oldPrice.toFixed(2)}
+            </span>
           ) : null}
         </div>
       </div>

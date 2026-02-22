@@ -50,10 +50,20 @@ export const SidebarCategories = ({
           onClick={onToggleCollapse}
           className="!bg-primary text-white shadow-[0px_6px_12px_rgba(0,0,0,0.15)]"
         >
-          <img src={collapseLeftUrl} alt="" aria-hidden="true" className={clsx('h-4 w-4', isCollapsed && 'rotate-180')} />
+          <img
+            src={collapseLeftUrl}
+            alt=""
+            aria-hidden="true"
+            className={clsx('h-4 w-4', isCollapsed && 'rotate-180')}
+          />
         </IconCircleButton>
       </div>
-      <p className={clsx('mt-6 text-xs font-semibold uppercase tracking-[0.12em] text-text-tertiary', isCollapsed && 'sr-only')}>
+      <p
+        className={clsx(
+          'mt-6 text-xs font-semibold uppercase tracking-[0.12em] text-text-tertiary',
+          isCollapsed && 'sr-only'
+        )}
+      >
         Categories
       </p>
       <div className="mt-4 space-y-2">
@@ -77,7 +87,11 @@ export const SidebarCategories = ({
                   src={chevronDownUrl}
                   alt=""
                   aria-hidden="true"
-                  className={clsx('h-4 w-4 transition-transform', isExpanded ? 'rotate-180' : 'rotate-0', isCollapsed && 'hidden')}
+                  className={clsx(
+                    'h-4 w-4 transition-transform',
+                    isExpanded ? 'rotate-180' : 'rotate-0',
+                    isCollapsed && 'hidden'
+                  )}
                 />
               </button>
               {category.children && isExpanded && !isCollapsed ? (
