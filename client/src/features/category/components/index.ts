@@ -5,3 +5,8 @@ export { CategoryFeaturedProducts } from './CategoryFeaturedProducts';
 export { SubcategorySection } from './SubcategorySection';
 export { SubcategoryCard } from './SubcategoryCard';
 export { CategoryView } from './CategoryView';
+export { LaptopFilters } from './LaptopFilters';
+export { LaptopSortBar } from './LaptopSortBar';
+export { LaptopProductCard } from './LaptopProductCard';
+export { LaptopProductGrid } from './LaptopProductGrid';
+export { LaptopPlpView } from './LaptopPlpView';

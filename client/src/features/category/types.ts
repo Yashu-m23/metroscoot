@@ -24,3 +24,34 @@ export interface CategoryPageData {
   subcategories: SubcategoryItem[];
   featuredProducts: CategoryProduct[];
 }
+
+export type LaptopSortKey = 'price-asc' | 'price-desc' | 'popularity';
+
+export interface LaptopFilterOption {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface LaptopFilterGroup {
+  id: string;
+  label: string;
+  options: LaptopFilterOption[];
+}
+
+export interface LaptopProduct {
+  id: string;
+  title: string;
+  brand: string;
+  ram: string;
+  storage: string;
+  processor: string;
+  rating: number;
+  reviews: number;
+  price: number;
+  oldPrice?: number;
+  discountPct?: number;
+  tag?: string;
+  outOfStock?: boolean;
+  image: string;
+}

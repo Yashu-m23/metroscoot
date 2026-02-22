@@ -108,7 +108,8 @@ export const SidebarCategories = ({
               {category.children && isExpanded && !isCollapsed ? (
                 <div className="ml-10 mt-2 space-y-2 text-sm text-text-secondary">
                   {category.children.map(child => {
-                    const childSlug = child.toLowerCase();
+                    const childSlug =
+                      child.toLowerCase() === 'laptop' ? 'laptops' : child.toLowerCase();
                     return (
                       <Link
                         key={child}
