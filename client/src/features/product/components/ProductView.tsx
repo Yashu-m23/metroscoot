@@ -48,7 +48,7 @@ export const ProductView = ({
 }: ProductViewProps) => {
   return (
     <div className="mx-auto max-w-[1183px] px-6 py-6">
-      <ProductStockBar />
+      <ProductStockBar inStock={product.inStock} />
       <div className="relative mt-4">
         <AddToCartToast isOpen={showToast} onClose={onCloseToast} />
       </div>
@@ -63,7 +63,7 @@ export const ProductView = ({
               { label: 'Dell XPS 15' },
             ]}
           />
-          <ProductGallery images={product.gallery} />
+          <ProductGallery images={product.gallery} inStock={product.inStock} />
         </div>
         <div className="space-y-6">
           <ProductInfo
@@ -78,27 +78,31 @@ export const ProductView = ({
             onSelectColor={onSelectColor}
           />
           <div className="space-y-6">
-            <DeliveryCheck />
-            <ProductActions onAddToCart={onAddToCart} />
-            <ProductBenefits />
+            {product.inStock ? <DeliveryCheck /> : null}
+            <ProductActions onAddToCart={onAddToCart} inStock={product.inStock} />
+            {product.inStock ? <ProductBenefits /> : null}
           </div>
         </div>
       </div>
-      <ProductReviews
-        rating={product.rating}
-        reviewCount={product.reviewCount}
-        breakdown={breakdown}
-        reviews={reviews}
-      />
-      <RecentlyViewed
-        items={recentlyViewed}
-        onItemClick={() => {
-          // placeholder
-        }}
-        onLike={() => {
-          // placeholder
-        }}
-      />
+      {product.inStock ? (
+        <ProductReviews
+          rating={product.rating}
+          reviewCount={product.reviewCount}
+          breakdown={breakdown}
+          reviews={reviews}
+        />
+      ) : null}
+      {product.inStock ? (
+        <RecentlyViewed
+          items={recentlyViewed}
+          onItemClick={() => {
+            // placeholder
+          }}
+          onLike={() => {
+            // placeholder
+          }}
+        />
+      ) : null}
     </div>
   );
 };

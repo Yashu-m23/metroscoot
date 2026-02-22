@@ -12,17 +12,18 @@ import type { ProductDetail, RatingBreakdown, ReviewItem, RecentlyViewedItem } f
 export const productDetail: ProductDetail = {
   id: 'dell-xps-15',
   title: 'Dell XPS 15 Professional Laptop',
-  price: 2149.99,
-  oldPrice: 2579.99,
-  rating: 4.5,
-  reviewCount: 3,
+  price: 1899.99,
+  oldPrice: 2299.99,
+  rating: 4.8,
+  reviewCount: 542,
   discountLabel: '17% OFF',
   emiText: 'EMI starts at $179.17/month',
   stockText: 'In Stock • Ships in 2-3 business days',
+  inStock: false,
   ramOptions: [
     { id: '8gb', label: '8GB', value: '8GB' },
     { id: '16gb', label: '16GB', value: '16GB' },
-    { id: '32gb', label: '32GB', value: '32GB' },
+    { id: '32gb', label: '32GB', value: '32GB', disabled: true },
   ],
   storageOptions: [
     { id: '256gb', label: '256GB', value: '256GB' },

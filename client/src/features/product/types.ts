@@ -2,6 +2,7 @@ export interface ProductVariantOption {
   id: string;
   label: string;
   value: string;
+  disabled?: boolean;
 }
 
 export interface ProductDetail {
@@ -14,6 +15,7 @@ export interface ProductDetail {
   discountLabel: string;
   emiText: string;
   stockText: string;
+  inStock: boolean;
   ramOptions: ProductVariantOption[];
   storageOptions: ProductVariantOption[];
   processorOptions: ProductVariantOption[];

@@ -35,7 +35,7 @@ export class DemoPage extends BasePage {
   // ── Actions ──────────────────────────────────────────────
 
   async goto() {
-    await super.goto('/demo');
+    await super.goto('/#/demo');
   }
 
   async refetch() {

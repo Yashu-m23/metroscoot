@@ -3,10 +3,18 @@ import { footerCategories } from '@/features/home/mockData';
 import { productDetail, ratingBreakdown, reviews, recentlyViewed } from '../mockData';
 import { useProductState } from '../hooks/useProductState';
 import { useCategoryState } from '@/features/category/hooks';
+import { useSearchParams } from 'react-router-dom';
 import ProductView from '../components/ProductView';
 
 export const ProductContainer = () => {
-  const state = useProductState(productDetail);
+  const [searchParams] = useSearchParams();
+  const stockOverride = searchParams.get('stock');
+  const resolvedProduct = {
+    ...productDetail,
+    inStock:
+      stockOverride === 'in' ? true : stockOverride === 'out' ? false : productDetail.inStock,
+  };
+  const state = useProductState(resolvedProduct);
   const categoryState = useCategoryState();
 
   return (
@@ -20,7 +28,7 @@ export const ProductContainer = () => {
       footerCategories={footerCategories}
     >
       <ProductView
-        product={productDetail}
+        product={resolvedProduct}
         breakdown={ratingBreakdown}
         reviews={reviews}
         recentlyViewed={recentlyViewed}
@@ -33,7 +41,7 @@ export const ProductContainer = () => {
         onSelectStorage={state.setSelectedStorage}
         onSelectProcessor={state.setSelectedProcessor}
         onSelectColor={id =>
-          state.setSelectedColor(productDetail.colors.find(color => color.id === id)!)
+          state.setSelectedColor(resolvedProduct.colors.find(color => color.id === id)!)
         }
         onAddToCart={() => state.setShowToast(true)}
         onCloseToast={() => state.setShowToast(false)}

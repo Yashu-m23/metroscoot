@@ -3,6 +3,7 @@ import starHalfIconUrl from '@/assets/icons/star-half.svg';
 import shareIconUrl from '@/assets/icons/share.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
 import type { ProductDetail, ProductVariantOption } from '../types';
+import alertIconUrl from '@/assets/icons/alert-circle.svg';
 import VariantSelector from './VariantSelector';
 import ColorSelector from './ColorSelector';
 
@@ -88,7 +89,18 @@ export const ProductInfo = ({
         </span>
       </div>
       <p className="text-sm text-text-tertiary">{product.emiText}</p>
-      <p className="text-sm text-[#16A34A]">{product.stockText}</p>
+      {product.inStock ? <p className="text-sm text-[#16A34A]">{product.stockText}</p> : null}
+      {!product.inStock ? (
+        <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#EF4444]">
+          <div className="flex items-center gap-2 font-semibold">
+            <img src={alertIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
+            Currently Unavailable
+          </div>
+          <p className="mt-2 text-sm text-[#EF4444]">
+            This product is out of stock. Sign up to be notified when it becomes available.
+          </p>
+        </div>
+      ) : null}
       <VariantSelector
         label="RAM"
         options={product.ramOptions}
@@ -101,33 +113,37 @@ export const ProductInfo = ({
         selectedId={selectedStorage.id}
         onChange={onSelectStorage}
       />
-      <div className="space-y-2">
-        <p className="text-sm font-semibold text-text-tertiary">
-          Processor: <span className="text-primary">{selectedProcessor.value}</span>
-        </p>
-        <div className="space-y-3">
-          {product.processorOptions.map(option => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => onSelectProcessor(option)}
-              className={
-                option.id === selectedProcessor.id
-                  ? 'w-full rounded-[8px] border border-primary bg-[#EEF1FF] px-4 py-3 text-left text-sm font-semibold text-primary shadow-[0px_4px_8px_rgba(0,0,0,0.12)]'
-                  : 'w-full rounded-[8px] border border-border bg-white px-4 py-3 text-left text-sm font-semibold text-text-secondary'
-              }
-            >
-              {option.label}
-            </button>
-          ))}
+      {product.inStock ? (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-text-tertiary">
+            Processor: <span className="text-primary">{selectedProcessor.value}</span>
+          </p>
+          <div className="space-y-3">
+            {product.processorOptions.map(option => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => onSelectProcessor(option)}
+                className={
+                  option.id === selectedProcessor.id
+                    ? 'w-full rounded-[8px] border border-primary bg-[#EEF1FF] px-4 py-3 text-left text-sm font-semibold text-primary shadow-[0px_4px_8px_rgba(0,0,0,0.12)]'
+                    : 'w-full rounded-[8px] border border-border bg-white px-4 py-3 text-left text-sm font-semibold text-text-secondary'
+                }
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <ColorSelector
-        label="Color"
-        options={product.colors}
-        selectedId={selectedColorId}
-        onChange={onSelectColor}
-      />
+      ) : null}
+      {product.inStock ? (
+        <ColorSelector
+          label="Color"
+          options={product.colors}
+          selectedId={selectedColorId}
+          onChange={onSelectColor}
+        />
+      ) : null}
     </div>
   );
 };
