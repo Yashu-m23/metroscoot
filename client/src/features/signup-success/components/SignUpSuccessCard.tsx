@@ -1,11 +1,10 @@
 import successIconUrl from '@/assets/icons/success.svg';
 import { AuthCard } from '@/design-system';
-import type { SignUpSuccessCardProps } from '../types';
 
 /**
  * Presentational component for Sign Up Success
  */
-export const SignUpSuccessCard = (_props: SignUpSuccessCardProps) => {
+export const SignUpSuccessCard = () => {
   return (
     <AuthCard
       title="Welcome to ShopHub!"
