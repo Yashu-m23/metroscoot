@@ -1,12 +1,14 @@
-import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import { electronicsCategoryData } from '../mockData';
 import { CategoryView } from '../components/CategoryView';
 import { LaptopPlpView } from '../components/LaptopPlpView';
 import { useCategoryState } from '../hooks';
-import { laptopFilters, laptopProducts } from '../laptopData';
+import { laptopFilters } from '../laptopData';
+import { useCategoriesQuery, useProductsQuery, useSubCategoriesQuery } from '@/features/products';
+import type { CategoryProduct, LaptopProduct } from '../types';
 
 const titleCase = (value: string) => {
   if (!value) return '';
@@ -22,6 +24,9 @@ export const CategoryContainer = () => {
   const subCategory = searchParams.get('sub');
   const isGuest = searchParams.get('guest') === '1';
   const state = useCategoryState(isGuest);
+  const navigate = useNavigate();
+  const [skip, setSkip] = useState(0);
+  const limit = 20;
 
   const data = useMemo(() => {
     return {
@@ -31,6 +36,89 @@ export const CategoryContainer = () => {
     };
   }, [slug]);
 
+  const categoriesQuery = useCategoriesQuery();
+  const resolvedCategoryId = useMemo(() => {
+    if (!categoriesQuery.data) return null;
+    const normalizedSlug = slug.toLowerCase();
+    const match = categoriesQuery.data.find(
+      category => category.name.toLowerCase().replace(/\s+/g, '-') === normalizedSlug
+    );
+    return match?.id ?? null;
+  }, [categoriesQuery.data, slug]);
+
+  const subCategoriesQuery = useSubCategoriesQuery(resolvedCategoryId ?? undefined);
+  const resolvedSubCategoryId = useMemo(() => {
+    if (!subCategory || !subCategoriesQuery.data) return null;
+    const normalized = subCategory.toLowerCase();
+    const match = subCategoriesQuery.data.find(
+      item => item.name.toLowerCase().replace(/\s+/g, '-') === normalized
+    );
+    return match?.id ?? null;
+  }, [subCategory, subCategoriesQuery.data]);
+
+  const resolvedSubcategories = useMemo(() => {
+    if (!subCategoriesQuery.data) return data.subcategories;
+    return subCategoriesQuery.data.map(item => ({
+      id: item.id.toString(),
+      title: item.name,
+      items: item.description || 'Browse products',
+      image: item.image_url || '',
+    }));
+  }, [data.subcategories, subCategoriesQuery.data]);
+
+  const productsQuery = useProductsQuery({
+    skip,
+    limit,
+    categoryId: resolvedCategoryId,
+    subcategoryId: resolvedSubCategoryId,
+  });
+
+  const featuredProducts = useMemo<CategoryProduct[]>(() => {
+    if (!productsQuery.data) return [];
+
+    return productsQuery.data.items.map(item => ({
+      id: item.id.toString(),
+      title: item.name,
+      price: item.price,
+      oldPrice: item.original_price ?? undefined,
+      rating: item.rating ?? 0,
+      reviews: item.review_count ?? 0,
+      tag: item.category_name || undefined,
+      image: item.image_url || '',
+    }));
+  }, [productsQuery.data]);
+
+  const laptopProducts = useMemo<LaptopProduct[]>(() => {
+    if (!productsQuery.data) return [];
+
+    return productsQuery.data.items.map(item => ({
+      id: item.id.toString(),
+      title: item.name,
+      brand: item.brand || 'Unknown',
+      ram: 'N/A',
+      storage: 'N/A',
+      processor: 'N/A',
+      rating: item.rating ?? 0,
+      reviews: item.review_count ?? 0,
+      price: item.price,
+      oldPrice: item.original_price ?? undefined,
+      discountPct:
+        item.original_price && item.original_price > item.price
+          ? Math.round(((item.original_price - item.price) / item.original_price) * 100)
+          : undefined,
+      tag: item.category_name || undefined,
+      outOfStock: item.stock <= 0,
+      image: item.image_url || '',
+    }));
+  }, [productsQuery.data]);
+
+  const statusMessage =
+    productsQuery.isLoading || categoriesQuery.isLoading
+      ? 'Loading products...'
+      : productsQuery.error || categoriesQuery.error
+        ? 'Failed to load products.'
+        : undefined;
+
   return (
     <ShopShell
       isSidebarCollapsed={state.isSidebarCollapsed}
@@ -39,13 +127,46 @@ export const CategoryContainer = () => {
       onToggleCategory={state.toggleCategory}
       footerCategories={footerCategories}
     >
+      {statusMessage ? (
+        <div className="mx-auto max-w-[1189px] px-6 py-4 text-sm text-text-tertiary">
+          {statusMessage}{' '}
+          {productsQuery.error || categoriesQuery.error ? (
+            <button
+              type="button"
+              onClick={() => {
+                productsQuery.refetch();
+                categoriesQuery.refetch();
+              }}
+              className="font-semibold text-primary"
+            >
+              Retry
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {slug === 'electronics' && subCategory === 'laptops' ? (
-        <LaptopPlpView title="Laptops" filters={laptopFilters} products={laptopProducts} />
+        <LaptopPlpView
+          title="Laptops"
+          filters={laptopFilters}
+          products={laptopProducts}
+          totalCount={productsQuery.data?.total ?? 0}
+          skip={skip}
+          limit={limit}
+          onPageChange={page => setSkip((page - 1) * limit)}
+          onProductClick={id => navigate(`/product/${id}`)}
+          isLoading={productsQuery.isLoading}
+          error={productsQuery.error?.message ?? null}
+        />
       ) : (
         <CategoryView
-          data={data}
+          data={{ ...data, featuredProducts, subcategories: resolvedSubcategories }}
           favoriteIds={state.favoriteIds}
           onToggleFavorite={state.toggleFavorite}
+          onProductClick={id => navigate(`/product/${id}`)}
+          totalCount={productsQuery.data?.total ?? 0}
+          skip={skip}
+          limit={limit}
+          onPageChange={page => setSkip((page - 1) * limit)}
         />
       )}
     </ShopShell>

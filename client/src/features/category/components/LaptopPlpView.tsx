@@ -10,18 +10,34 @@ interface LaptopPlpViewProps {
   title: string;
   filters: LaptopFilterGroup[];
   products: LaptopProduct[];
+  totalCount: number;
+  skip: number;
+  limit: number;
+  onPageChange: (page: number) => void;
+  isLoading?: boolean;
+  error?: string | null;
+  onProductClick: (id: string) => void;
 }
 
 const MIN_PRICE = 0;
 const MAX_PRICE = 5000;
 
-export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) => {
+export const LaptopPlpView = ({
+  title,
+  filters,
+  products,
+  totalCount,
+  skip,
+  limit,
+  onPageChange,
+  isLoading = false,
+  error = null,
+  onProductClick,
+}: LaptopPlpViewProps) => {
   const [selected, setSelected] = useState<Record<string, Set<string>>>({});
   const [sortKey, setSortKey] = useState<LaptopSortKey>('price-asc');
   const [selectedMin, setSelectedMin] = useState(MIN_PRICE);
   const [selectedMax, setSelectedMax] = useState(MAX_PRICE);
-  const [skip, setSkip] = useState(0);
-  const limit = 20;
 
   const filteredProducts = useMemo(() => {
     const matchesFilters = (product: LaptopProduct) => {
@@ -77,21 +93,20 @@ export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) 
       next[groupId] = group;
       return next;
     });
-    setSkip(0);
+    onPageChange(1);
   };
 
   const handleMinChange = (value: number) => {
     setSelectedMin(Math.min(value, selectedMax - 50));
-    setSkip(0);
+    onPageChange(1);
   };
 
   const handleMaxChange = (value: number) => {
     setSelectedMax(Math.max(value, selectedMin + 50));
-    setSkip(0);
+    onPageChange(1);
   };
 
-  const totalCount = filteredProducts.length;
-  const pagedProducts = filteredProducts.slice(skip, skip + limit);
+  const pagedProducts = filteredProducts;
 
   return (
     <div className="mx-auto max-w-[1182px] px-6 py-4">
@@ -105,7 +120,7 @@ export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) 
       />
       <div className="mt-4">
         <h1 className="text-2xl font-semibold text-text-primary">{title}</h1>
-        <p className="mt-1 text-sm text-text-tertiary">{filteredProducts.length} products found</p>
+        <p className="mt-1 text-sm text-text-tertiary">{totalCount} products found</p>
       </div>
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
         <div className="w-full max-w-[205px]">
@@ -126,20 +141,25 @@ export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) 
             sortKey={sortKey}
             onChange={key => {
               setSortKey(key);
-              setSkip(0);
+              onPageChange(1);
             }}
           />
-          <LaptopProductGrid
-            items={pagedProducts}
-            onProductClick={() => {
-              // placeholder
-            }}
-          />
+          {isLoading ? (
+            <div className="rounded-[12px] border border-border bg-white p-6 text-sm text-text-tertiary">
+              Loading products...
+            </div>
+          ) : null}
+          {error ? (
+            <div className="rounded-[12px] border border-border bg-white p-6 text-sm text-text-tertiary">
+              {error}
+            </div>
+          ) : null}
+          <LaptopProductGrid items={pagedProducts} onProductClick={onProductClick} />
           <Pagination
             totalCount={totalCount}
             skip={skip}
             limit={limit}
-            onPageChange={page => setSkip((page - 1) * limit)}
+            onPageChange={onPageChange}
           />
         </div>
       </div>
