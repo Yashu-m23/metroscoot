@@ -9,7 +9,7 @@ import { productDetail, ratingBreakdown, reviews, recentlyViewed } from '../mock
 import ProductView from '../components/ProductView';
 import { useProductQuery } from '@/features/products';
 import { addRecentlyViewed } from '@/utils/recentlyViewed';
-import { addToCart } from '@/api-sdk/sdk.gen';
+import { addToCart, addToWishlist } from '@/api-sdk/sdk.gen';
 import { useAddProductReviewMutation, useProductReviewsQuery } from '../hooks/useProductReviews';
 import { getAuthToken } from '@/utils/authToken';
 
@@ -43,6 +43,21 @@ export const ProductContainer = () => {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
+    },
+  });
+  const addToWishlistMutation = useMutation({
+    mutationFn: async () => {
+      if (!numericId || !Number.isFinite(numericId)) {
+        return;
+      }
+      await addToWishlist({
+        body: {
+          product_id: Number(numericId),
+        },
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['wishlist'] });
     },
   });
   const baseStockStatus = useMemo(() => {
@@ -193,6 +208,15 @@ export const ProductContainer = () => {
           onSelectColor={id =>
             state.setSelectedColor(resolvedProduct.colors.find(color => color.id === id)!)
           }
+          onAddToWishlist={() => {
+            if (isGuest) {
+              setShowSignInToast(true);
+              return;
+            }
+            if (shouldUseApi) {
+              addToWishlistMutation.mutate();
+            }
+          }}
           onAddToCart={() => {
             if (isGuest) {
               setShowSignInToast(true);

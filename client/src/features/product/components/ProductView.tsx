@@ -34,6 +34,7 @@ interface ProductViewProps {
   onSelectStorage: (option: ProductVariantOption) => void;
   onSelectProcessor: (option: ProductVariantOption) => void;
   onSelectColor: (id: string) => void;
+  onAddToWishlist: () => void;
   onAddToCart: () => void;
   onBuyNow: () => void;
   onAddToCompare?: () => void;
@@ -64,6 +65,7 @@ export const ProductView = ({
   onSelectStorage,
   onSelectProcessor,
   onSelectColor,
+  onAddToWishlist,
   onAddToCart,
   onBuyNow,
   onAddToCompare,
@@ -107,6 +109,7 @@ export const ProductView = ({
             onSelectStorage={onSelectStorage}
             onSelectProcessor={onSelectProcessor}
             onSelectColor={onSelectColor}
+            onAddToWishlist={onAddToWishlist}
           />
           <div className="space-y-6">
             {stockStatus === 'in' ? <DeliveryCheck /> : null}
