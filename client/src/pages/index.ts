@@ -7,3 +7,4 @@ export { SignIn } from './SignIn';
 export { SignInSuccess } from './SignInSuccess';
 export { Category } from './Category';
 export { Product } from './Product';
+export { Compare } from './Compare';

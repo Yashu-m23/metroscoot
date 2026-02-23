@@ -9,6 +9,7 @@ import {
   SignInSuccess,
   Category,
   Product,
+  Compare,
 } from '@/pages';
 
 export const router = createHashRouter([
@@ -47,5 +48,9 @@ export const router = createHashRouter([
   {
     path: '/product/:id',
     element: <Product />,
+  },
+  {
+    path: '/compare',
+    element: <Compare />,
   },
 ]);
