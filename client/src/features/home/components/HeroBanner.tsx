@@ -1,6 +1,10 @@
 import { Button } from '@/design-system';
 
-export const HeroBanner = () => {
+interface HeroBannerProps {
+  onExplore?: () => void;
+}
+
+export const HeroBanner = ({ onExplore }: HeroBannerProps) => {
   return (
     <div className="relative h-[500px] overflow-hidden rounded-[16px] bg-gradient-to-r from-slate-800 via-slate-700 to-slate-600 text-white">
       <img
@@ -17,7 +21,7 @@ export const HeroBanner = () => {
           Get ready for summer with our exclusive collection of styles
         </p>
         <div className="mt-6">
-          <Button className="rounded-[8px]" size="md">
+          <Button className="rounded-[8px]" size="md" onClick={onExplore}>
             Explore Electronics
           </Button>
         </div>

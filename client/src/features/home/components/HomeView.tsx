@@ -19,8 +19,13 @@ interface HomeViewProps {
     icon: string;
     items: { label: string; meta?: string; price?: string; status?: string }[];
     linkText?: string;
+    emptyMessage?: string;
   }[];
   footerCategories: string[];
+  onProductClick: (id: string) => void;
+  onExploreCategory: (slug: string) => void;
+  statusMessage?: string;
+  onRetry?: () => void;
   state: {
     isSidebarCollapsed: boolean;
     setIsSidebarCollapsed: (value: boolean) => void;
@@ -41,6 +46,10 @@ export const HomeView = ({
   promoSlides,
   quickAccess,
   footerCategories,
+  onProductClick,
+  onExploreCategory,
+  statusMessage,
+  onRetry,
   state,
 }: HomeViewProps) => {
   return (
@@ -51,11 +60,22 @@ export const HomeView = ({
       onToggleCategory={state.toggleCategory}
       footerCategories={footerCategories}
     >
-      <HeroBanner />
+      {statusMessage ? (
+        <div className="mx-auto mt-4 max-w-[1189px] rounded-[10px] border border-border bg-white px-4 py-3 text-sm text-text-tertiary">
+          {statusMessage}{' '}
+          {onRetry ? (
+            <button type="button" onClick={onRetry} className="font-semibold text-primary">
+              Retry
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <HeroBanner onExplore={() => onExploreCategory('electronics')} />
       <FeaturedProducts
         items={featuredProducts}
         favoriteIds={state.favoriteIds}
         onToggleFavorite={state.toggleFavorite}
+        onProductClick={onProductClick}
       />
       <PromoSlider
         slides={promoSlides}
@@ -69,6 +89,7 @@ export const HomeView = ({
         items={trendingProducts}
         favoriteIds={state.favoriteIds}
         onToggleFavorite={state.toggleFavorite}
+        onProductClick={onProductClick}
       />
       <QuickAccess items={quickAccess} />
     </ShopShell>

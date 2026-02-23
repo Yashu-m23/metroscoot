@@ -9,9 +9,25 @@ interface CategoryViewProps {
   data: CategoryPageData;
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
+  onProductClick: (id: string) => void;
+  onSubcategoryClick?: (item: CategoryPageData['subcategories'][number]) => void;
+  totalCount: number;
+  skip: number;
+  limit: number;
+  onPageChange: (page: number) => void;
 }
 
-export const CategoryView = ({ data, favoriteIds, onToggleFavorite }: CategoryViewProps) => {
+export const CategoryView = ({
+  data,
+  favoriteIds,
+  onToggleFavorite,
+  onProductClick,
+  onSubcategoryClick,
+  totalCount,
+  skip,
+  limit,
+  onPageChange,
+}: CategoryViewProps) => {
   return (
     <div className="mx-auto max-w-[1189px] px-6 py-4">
       <Breadcrumbs title={data.title} />
@@ -22,11 +38,16 @@ export const CategoryView = ({ data, favoriteIds, onToggleFavorite }: CategoryVi
           stats={data.heroStats}
         />
       </div>
-      <SubcategorySection items={data.subcategories} />
+      <SubcategorySection items={data.subcategories} onItemClick={onSubcategoryClick} />
       <CategoryFeaturedProducts
         items={data.featuredProducts}
         favoriteIds={favoriteIds}
         onToggleFavorite={onToggleFavorite}
+        onProductClick={onProductClick}
+        totalCount={totalCount}
+        skip={skip}
+        limit={limit}
+        onPageChange={onPageChange}
       />
       <CategorySupportBanner />
     </div>

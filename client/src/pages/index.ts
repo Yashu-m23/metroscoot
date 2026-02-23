@@ -11,3 +11,4 @@ export { Product } from './Product';
 export { Compare } from './Compare';
 export { Cart } from './Cart';
 export { GuestCart } from './GuestCart';
+export { SearchResults } from './SearchResults';

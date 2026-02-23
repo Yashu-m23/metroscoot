@@ -4,9 +4,10 @@ import { SubcategoryCard } from './SubcategoryCard';
 
 interface SubcategorySectionProps {
   items: SubcategoryItem[];
+  onItemClick?: (item: SubcategoryItem) => void;
 }
 
-export const SubcategorySection = ({ items }: SubcategorySectionProps) => {
+export const SubcategorySection = ({ items, onItemClick }: SubcategorySectionProps) => {
   return (
     <section className="pt-10">
       <div className="flex items-center justify-between">
@@ -18,7 +19,7 @@ export const SubcategorySection = ({ items }: SubcategorySectionProps) => {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-5 md:grid-cols-3">
         {items.map(item => (
-          <SubcategoryCard key={item.id} item={item} />
+          <SubcategoryCard key={item.id} item={item} onClick={onItemClick} />
         ))}
       </div>
     </section>

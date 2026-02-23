@@ -4,7 +4,7 @@ import type { SubcategoryItem } from '../types';
 interface SubcategoryCardProps {
   item: SubcategoryItem;
   className?: string;
-  onClick?: (id: string) => void;
+  onClick?: (item: SubcategoryItem) => void;
 }
 
 export const SubcategoryCard = ({ item, className = '', onClick }: SubcategoryCardProps) => {
@@ -15,7 +15,7 @@ export const SubcategoryCard = ({ item, className = '', onClick }: SubcategoryCa
         'flex h-[298px] w-full flex-col overflow-hidden rounded-[8px] border border-border bg-white text-left shadow-sm',
         className
       )}
-      onClick={() => onClick?.(item.id)}
+      onClick={() => onClick?.(item)}
     >
       <div className="h-[170px] w-full">
         <img src={item.image} alt={item.title} className="h-full w-full object-cover" />

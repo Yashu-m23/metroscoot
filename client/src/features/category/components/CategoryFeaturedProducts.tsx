@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Button } from '@/design-system';
 import type { CategoryProduct } from '../types';
 import { ProductCard } from '@/features/home/components/ProductCard';
@@ -8,18 +7,23 @@ interface CategoryFeaturedProductsProps {
   items: CategoryProduct[];
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
+  onProductClick: (id: string) => void;
+  totalCount: number;
+  skip: number;
+  limit: number;
+  onPageChange: (page: number) => void;
 }
 
 export const CategoryFeaturedProducts = ({
   items,
   favoriteIds,
   onToggleFavorite,
+  onProductClick,
+  totalCount,
+  skip,
+  limit,
+  onPageChange,
 }: CategoryFeaturedProductsProps) => {
-  const [skip, setSkip] = useState(0);
-  const limit = 20;
-  const totalCount = items.length;
-  const pagedItems = items.slice(skip, skip + limit);
-
   return (
     <section className="pt-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -34,7 +38,7 @@ export const CategoryFeaturedProducts = ({
         </Button>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-4 md:grid-cols-2">
-        {pagedItems.map(item => (
+        {items.map(item => (
           <ProductCard
             key={item.id}
             item={item}
@@ -43,9 +47,7 @@ export const CategoryFeaturedProducts = ({
             className="rounded-[12px]"
             imageClassName="h-[266px]"
             contentClassName="px-4 py-4"
-            onClick={() => {
-              // placeholder
-            }}
+            onClick={onProductClick}
           />
         ))}
       </div>
@@ -53,7 +55,7 @@ export const CategoryFeaturedProducts = ({
         totalCount={totalCount}
         skip={skip}
         limit={limit}
-        onPageChange={page => setSkip((page - 1) * limit)}
+        onPageChange={onPageChange}
         className="mt-6"
       />
     </section>

@@ -6,12 +6,14 @@ interface FeaturedProductsProps {
   items: ProductItem[];
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
+  onProductClick: (id: string) => void;
 }
 
 export const FeaturedProducts = ({
   items,
   favoriteIds,
   onToggleFavorite,
+  onProductClick,
 }: FeaturedProductsProps) => {
   return (
     <section className="pt-12">
@@ -31,9 +33,7 @@ export const FeaturedProducts = ({
             item={item}
             isFavorite={favoriteIds.has(item.id)}
             onToggleFavorite={onToggleFavorite}
-            onClick={() => {
-              // placeholder
-            }}
+            onClick={onProductClick}
           />
         ))}
       </div>
