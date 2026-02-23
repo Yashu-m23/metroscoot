@@ -15,6 +15,17 @@ export class ProductPage extends BasePage {
   private readonly addToCartButton: Locator = this.page.getByRole('button', {
     name: /Add to Cart/i,
   });
+  private readonly buyNowButton: Locator = this.page.getByRole('button', {
+    name: /Buy Now/i,
+  });
+  private readonly signInToast: Locator = this.page.getByTestId('sign-in-toast');
+  private readonly signInPrompt: Locator = this.signInToast.getByText(
+    /Please sign in to add items to your cart/i
+  );
+  private readonly signInLink: Locator = this.signInToast.getByRole('button', {
+    name: 'Sign In',
+    exact: true,
+  });
   private readonly reviewsSection: Locator = this.page.getByRole('heading', {
     name: /Customer Reviews/i,
   });
@@ -28,6 +39,10 @@ export class ProductPage extends BasePage {
 
   async gotoInStock() {
     await super.goto('/#/product/dell-xps-15?stock=in');
+  }
+
+  async gotoGuestInStock() {
+    await super.goto('/#/product/dell-xps-15?stock=in&guest=1');
   }
 
   async shouldShowOutOfStock() {
@@ -44,5 +59,20 @@ export class ProductPage extends BasePage {
     await expect(this.addToCartButton).toBeVisible();
     await expect(this.reviewsSection).toBeVisible();
     await expect(this.recentlyViewed).toBeVisible();
+  }
+
+  async openGuestAddToCartPrompt() {
+    await this.addToCartButton.click();
+    await expect(this.signInPrompt).toBeVisible();
+  }
+
+  async openGuestBuyNowPrompt() {
+    await this.buyNowButton.click();
+    await expect(this.signInPrompt).toBeVisible();
+  }
+
+  async shouldShowSignInPrompt() {
+    await expect(this.signInPrompt).toBeVisible();
+    await expect(this.signInLink).toBeVisible();
   }
 }

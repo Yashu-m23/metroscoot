@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-export const useCategoryState = () => {
+export const useCategoryState = (isGuest = false) => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState('Electronics');
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
@@ -10,6 +10,7 @@ export const useCategoryState = () => {
   };
 
   const toggleFavorite = (id: string) => {
+    if (isGuest) return;
     setFavoriteIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -21,12 +22,20 @@ export const useCategoryState = () => {
     });
   };
 
+  const resolvedFavoriteIds = useMemo(() => {
+    if (isGuest) {
+      return new Set<string>();
+    }
+
+    return favoriteIds;
+  }, [favoriteIds, isGuest]);
+
   return {
     isSidebarCollapsed,
     setIsSidebarCollapsed,
     expandedCategory,
     toggleCategory,
-    favoriteIds,
+    favoriteIds: resolvedFavoriteIds,
     toggleFavorite,
   };
 };

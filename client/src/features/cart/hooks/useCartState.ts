@@ -110,6 +110,7 @@ export const useCartState = () => {
     setCouponSelected: handleCouponSelect,
     applyCoupon,
     clearCoupon,
+    setQuantity,
     increment: () => setQuantity(value => value + 1),
     decrement: () => setQuantity(value => (value > 1 ? value - 1 : 1)),
     totals: useMemo(
