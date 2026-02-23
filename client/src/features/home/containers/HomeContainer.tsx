@@ -164,6 +164,8 @@ export const HomeContainer = () => {
     <HomeView
       featuredProducts={featuredProducts}
       trendingProducts={trendingProducts}
+      featuredViewAllHref={isGuest ? '/products?guest=1' : '/products'}
+      trendingViewAllHref={isGuest ? '/products?guest=1' : '/products'}
       categoryCards={apiCategoryCards}
       promoSlides={promoSlides}
       quickAccess={quickAccess}

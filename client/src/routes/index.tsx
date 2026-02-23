@@ -14,6 +14,7 @@ import {
   GuestHome,
   GuestCart,
   SearchResults,
+  AllProducts,
 } from '@/pages';
 
 export const router = createHashRouter([
@@ -72,5 +73,9 @@ export const router = createHashRouter([
   {
     path: '/search',
     element: <SearchResults />,
+  },
+  {
+    path: '/products',
+    element: <AllProducts />,
   },
 ]);

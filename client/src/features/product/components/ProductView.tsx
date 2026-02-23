@@ -22,6 +22,7 @@ interface ProductViewProps {
   isReviewFormEnabled?: boolean;
   isReviewSubmitting?: boolean;
   onSubmitReview?: (payload: { rating: number; reviewText: string }) => Promise<void>;
+  recentlyViewedViewAllHref?: string;
   recentlyViewed: RecentlyViewedItem[];
   selectedRam: ProductVariantOption;
   selectedStorage: ProductVariantOption;
@@ -50,6 +51,7 @@ export const ProductView = ({
   isReviewFormEnabled,
   isReviewSubmitting,
   onSubmitReview,
+  recentlyViewedViewAllHref,
   recentlyViewed,
   selectedRam,
   selectedStorage,
@@ -132,6 +134,7 @@ export const ProductView = ({
       {stockStatus === 'in' ? (
         <RecentlyViewed
           items={recentlyViewed}
+          viewAllHref={recentlyViewedViewAllHref ?? '/products'}
           onItemClick={() => {
             // placeholder
           }}

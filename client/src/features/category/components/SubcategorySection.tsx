@@ -5,14 +5,22 @@ import { SubcategoryCard } from './SubcategoryCard';
 interface SubcategorySectionProps {
   items: SubcategoryItem[];
   onItemClick?: (item: SubcategoryItem) => void;
+  viewAllHref?: string;
 }
 
-export const SubcategorySection = ({ items, onItemClick }: SubcategorySectionProps) => {
+export const SubcategorySection = ({
+  items,
+  onItemClick,
+  viewAllHref = '#',
+}: SubcategorySectionProps) => {
   return (
     <section className="pt-10">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-text-primary">Explore by sub category</h2>
-        <Link to="#" className="flex items-center gap-2 text-sm font-semibold text-primary">
+        <Link
+          to={viewAllHref}
+          className="flex items-center gap-2 text-sm font-semibold text-primary"
+        >
           View All
           <span aria-hidden="true">→</span>
         </Link>

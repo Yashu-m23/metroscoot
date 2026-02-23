@@ -7,6 +7,7 @@ interface TrendingProductsProps {
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
   onProductClick: (id: string) => void;
+  viewAllHref?: string;
 }
 
 export const TrendingProducts = ({
@@ -14,13 +15,14 @@ export const TrendingProducts = ({
   favoriteIds,
   onToggleFavorite,
   onProductClick,
+  viewAllHref = '/products',
 }: TrendingProductsProps) => {
   return (
     <section className="pt-8">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-text-primary">Trending Now</h2>
         <Link
-          to="/category/trending"
+          to={viewAllHref}
           className="rounded-[8px] border border-border px-4 py-2 text-sm font-medium text-primary"
         >
           View All

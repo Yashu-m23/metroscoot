@@ -11,6 +11,8 @@ import type { CategoryCardItem, ProductItem, PromoSlide } from '../types';
 interface HomeViewProps {
   featuredProducts: ProductItem[];
   trendingProducts: ProductItem[];
+  featuredViewAllHref: string;
+  trendingViewAllHref: string;
   categoryCards: CategoryCardItem[];
   promoSlides: PromoSlide[];
   quickAccess: {
@@ -42,6 +44,8 @@ interface HomeViewProps {
 export const HomeView = ({
   featuredProducts,
   trendingProducts,
+  featuredViewAllHref,
+  trendingViewAllHref,
   categoryCards,
   promoSlides,
   quickAccess,
@@ -76,6 +80,7 @@ export const HomeView = ({
         favoriteIds={state.favoriteIds}
         onToggleFavorite={state.toggleFavorite}
         onProductClick={onProductClick}
+        viewAllHref={featuredViewAllHref}
       />
       <PromoSlider
         slides={promoSlides}
@@ -90,6 +95,7 @@ export const HomeView = ({
         favoriteIds={state.favoriteIds}
         onToggleFavorite={state.toggleFavorite}
         onProductClick={onProductClick}
+        viewAllHref={trendingViewAllHref}
       />
       <QuickAccess items={quickAccess} />
     </ShopShell>

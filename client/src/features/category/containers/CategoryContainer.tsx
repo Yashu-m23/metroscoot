@@ -209,6 +209,7 @@ export const CategoryContainer = () => {
             const queryString = nextParams.toString();
             navigate(`/category/${slug}${queryString ? `?${queryString}` : ''}`);
           }}
+          viewAllHref={`/category/${slug}${isGuest ? '?guest=1' : ''}`}
           totalCount={productsQuery.data?.total ?? 0}
           skip={skip}
           limit={limit}

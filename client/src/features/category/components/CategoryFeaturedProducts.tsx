@@ -1,4 +1,5 @@
 import { Button } from '@/design-system';
+import { Link } from 'react-router-dom';
 import type { CategoryProduct } from '../types';
 import { ProductCard } from '@/features/home/components/ProductCard';
 import Pagination from './Pagination';
@@ -8,6 +9,7 @@ interface CategoryFeaturedProductsProps {
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
   onProductClick: (id: string) => void;
+  viewAllHref: string;
   totalCount: number;
   skip: number;
   limit: number;
@@ -19,6 +21,7 @@ export const CategoryFeaturedProducts = ({
   favoriteIds,
   onToggleFavorite,
   onProductClick,
+  viewAllHref,
   totalCount,
   skip,
   limit,
@@ -33,8 +36,8 @@ export const CategoryFeaturedProducts = ({
             Hand-picked bestsellers and new arrivals
           </p>
         </div>
-        <Button className="rounded-[10px] px-5 py-2" size="sm">
-          View All Electronics →
+        <Button className="rounded-[10px] px-5 py-2" size="sm" asChild>
+          <Link to={viewAllHref}>View All →</Link>
         </Button>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-4 md:grid-cols-2">

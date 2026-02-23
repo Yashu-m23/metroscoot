@@ -180,6 +180,7 @@ export const ProductContainer = () => {
             await addReviewMutation.mutateAsync(payload);
           }}
           onSignIn={() => navigate('/signin')}
+          recentlyViewedViewAllHref={isGuest ? '/products?guest=1' : '/products'}
           recentlyViewed={recentlyViewed}
           selectedRam={state.selectedRam}
           selectedStorage={state.selectedStorage}
