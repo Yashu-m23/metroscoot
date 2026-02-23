@@ -6,7 +6,7 @@ import { electronicsCategoryData } from '../mockData';
 import { CategoryView } from '../components/CategoryView';
 import { LaptopPlpView } from '../components/LaptopPlpView';
 import { useCategoryState } from '../hooks';
-import { laptopFilters } from '../laptopData';
+import { buildFiltersForSubcategory } from '../subcategoryFilters';
 import { useCategoriesQuery, useProductsQuery, useSubCategoriesQuery } from '@/features/products';
 import type { CategoryProduct, LaptopProduct } from '../types';
 
@@ -96,6 +96,7 @@ export const CategoryContainer = () => {
     return productsQuery.data.items.map(item => ({
       id: item.id.toString(),
       title: item.name,
+      description: item.description || '',
       brand: item.brand || 'Unknown',
       ram: 'N/A',
       storage: 'N/A',
@@ -113,6 +114,23 @@ export const CategoryContainer = () => {
       image: item.image_url || '',
     }));
   }, [productsQuery.data]);
+
+  const resolvedSubcategoryName = useMemo(() => {
+    if (!subCategory) return null;
+    if (subCategoriesQuery.data) {
+      const normalized = subCategory.toLowerCase();
+      const match = subCategoriesQuery.data.find(
+        item => item.name.toLowerCase().replace(/\s+/g, '-') === normalized
+      );
+      return match?.name ?? titleCase(subCategory);
+    }
+    return titleCase(subCategory);
+  }, [subCategory, subCategoriesQuery.data]);
+
+  const subcategoryFilters = useMemo(() => {
+    if (!resolvedSubcategoryName) return [];
+    return buildFiltersForSubcategory(resolvedSubcategoryName, laptopProducts);
+  }, [laptopProducts, resolvedSubcategoryName]);
 
   const statusMessage =
     productsQuery.isLoading || categoriesQuery.isLoading
@@ -163,10 +181,10 @@ export const CategoryContainer = () => {
             Go to Home
           </button>
         </div>
-      ) : slug === 'electronics' && subCategory === 'laptops' ? (
+      ) : subCategory ? (
         <LaptopPlpView
-          title="Laptops"
-          filters={laptopFilters}
+          title={resolvedSubcategoryName ?? titleCase(subCategory)}
+          filters={subcategoryFilters}
           products={laptopProducts}
           totalCount={productsQuery.data?.total ?? 0}
           skip={skip}

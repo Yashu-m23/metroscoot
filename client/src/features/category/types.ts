@@ -31,6 +31,7 @@ export interface LaptopFilterOption {
   id: string;
   label: string;
   count: number;
+  keywords?: string[];
 }
 
 export interface LaptopFilterGroup {
@@ -54,4 +55,5 @@ export interface LaptopProduct {
   tag?: string;
   outOfStock?: boolean;
   image: string;
+  description?: string;
 }
