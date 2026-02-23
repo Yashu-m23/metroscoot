@@ -20,6 +20,8 @@ export const SignUpForm = ({
   isValid,
   confirmPasswordError,
   onConfirmPasswordTouched,
+  serverError,
+  isSubmitting,
 }: SignUpFormProps) => {
   return (
     <AuthCard title="ShopHub" subtitle="Create your account to get started.">
@@ -81,14 +83,20 @@ export const SignUpForm = ({
             type="submit"
             className="w-[424px] h-[56px] rounded-[8px] py-0"
             size="lg"
-            disabled={!isValid}
+            disabled={!isValid || isSubmitting}
           >
             Create Account
           </Button>
         </div>
+        {serverError ? <p className="text-center text-sm text-error">{serverError}</p> : null}
       </form>
 
-      <AuthFooter className="mt-8" signInHref="/signin" termsHref="/terms" privacyHref="/privacy" />
+      <AuthFooter
+        className="mt-8"
+        signInHref="/#/signin"
+        termsHref="/terms"
+        privacyHref="/privacy"
+      />
     </AuthCard>
   );
 };

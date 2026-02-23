@@ -19,9 +19,11 @@ export const SignInForm = ({
   values,
   onChange,
   emailError,
+  serverError,
   onEmailTouched,
   onSubmit,
   isValid,
+  isSubmitting,
 }: SignInFormProps) => {
   return (
     <AuthCard
@@ -79,11 +81,12 @@ export const SignInForm = ({
             type="submit"
             className="w-[384px] h-[56px] rounded-[8px] py-0"
             size="lg"
-            disabled={!isValid}
+            disabled={!isValid || isSubmitting}
           >
             Sign In
           </Button>
         </div>
+        {serverError ? <p className="text-center text-sm text-error">{serverError}</p> : null}
 
         <div className="text-center font-[Inter] text-[14px] font-normal leading-[21px] tracking-[-0.15px] text-text-secondary">
           <span>Don&apos;t have an account? </span>

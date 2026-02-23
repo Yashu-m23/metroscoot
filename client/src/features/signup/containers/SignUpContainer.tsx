@@ -10,6 +10,8 @@ export const SignUpContainer = () => {
     values,
     isValid,
     confirmPasswordError,
+    serverError,
+    isSubmitting,
     handleChange,
     markConfirmPasswordTouched,
     handleSubmit,
@@ -23,6 +25,8 @@ export const SignUpContainer = () => {
       isValid={isValid}
       confirmPasswordError={confirmPasswordError}
       onConfirmPasswordTouched={markConfirmPasswordTouched}
+      serverError={serverError}
+      isSubmitting={isSubmitting}
     />
   );
 };

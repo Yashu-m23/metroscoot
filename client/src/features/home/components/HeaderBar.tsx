@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import avatarUrl from '@/assets/icons/avatar.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
 import cartIconUrl from '@/assets/icons/cart.svg';
 import { Badge, SearchInput } from '@/design-system';
 import { SearchDropdown } from './SearchDropdown';
+import { getAuthToken } from '@/utils/authToken';
+import { getUserName } from '@/utils/userProfile';
 
 export const HeaderBar = () => {
   const navigate = useNavigate();
@@ -12,6 +14,12 @@ export const HeaderBar = () => {
   const isGuest = searchParams.get('guest') === '1';
   const [searchValue, setSearchValue] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const isLoggedIn = Boolean(getAuthToken());
+  const userInitial = useMemo(() => {
+    const name = getUserName();
+    if (!name) return '';
+    return name.trim().charAt(0).toUpperCase();
+  }, []);
 
   return (
     <div className="flex min-h-[42px] flex-col gap-4 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
@@ -36,10 +44,18 @@ export const HeaderBar = () => {
           aria-label="Profile"
           className="cursor-pointer"
           onClick={() => {
-            // placeholder
+            if (!isLoggedIn) {
+              navigate('/signup');
+            }
           }}
         >
-          <img src={avatarUrl} alt="User" className="h-10 w-10 rounded-full" />
+          {isLoggedIn && userInitial ? (
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
+              {userInitial}
+            </span>
+          ) : (
+            <img src={avatarUrl} alt="User" className="h-10 w-10 rounded-full" />
+          )}
         </button>
         <button
           type="button"

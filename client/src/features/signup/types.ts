@@ -12,4 +12,6 @@ export interface SignUpFormProps {
   isValid: boolean;
   confirmPasswordError?: string;
   onConfirmPasswordTouched: () => void;
+  serverError?: string;
+  isSubmitting?: boolean;
 }
