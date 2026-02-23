@@ -2,9 +2,15 @@ interface QuantityStepperProps {
   value: number;
   onIncrement: () => void;
   onDecrement: () => void;
+  disableDecrement?: boolean;
 }
 
-export const QuantityStepper = ({ value, onIncrement, onDecrement }: QuantityStepperProps) => {
+export const QuantityStepper = ({
+  value,
+  onIncrement,
+  onDecrement,
+  disableDecrement = false,
+}: QuantityStepperProps) => {
   return (
     <div className="flex items-center gap-3">
       <span className="text-sm text-text-tertiary">Qty:</span>
@@ -12,7 +18,8 @@ export const QuantityStepper = ({ value, onIncrement, onDecrement }: QuantitySte
         <button
           type="button"
           onClick={onDecrement}
-          className="h-8 w-8 rounded-[8px] text-lg font-semibold text-text-tertiary"
+          className="h-8 w-8 rounded-[8px] text-lg font-semibold text-text-tertiary disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={disableDecrement}
         >
           -
         </button>

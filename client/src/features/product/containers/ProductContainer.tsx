@@ -10,6 +10,8 @@ import ProductView from '../components/ProductView';
 import { useProductQuery } from '@/features/products';
 import { addRecentlyViewed } from '@/utils/recentlyViewed';
 import { addToCart } from '@/api-sdk/sdk.gen';
+import { useAddProductReviewMutation, useProductReviewsQuery } from '../hooks/useProductReviews';
+import { getAuthToken } from '@/utils/authToken';
 
 export const ProductContainer = () => {
   const { id } = useParams();
@@ -18,9 +20,14 @@ export const ProductContainer = () => {
   const [showSignInToast, setShowSignInToast] = useState(false);
   const stockOverride = searchParams.get('stock');
   const isGuest = searchParams.get('guest') === '1';
+  const isAuthed = Boolean(getAuthToken());
   const numericId = id ? Number(id) : undefined;
   const shouldUseApi = Number.isFinite(numericId);
   const productQuery = useProductQuery(shouldUseApi ? Number(numericId) : undefined);
+  const reviewsQuery = useProductReviewsQuery(shouldUseApi ? Number(numericId) : undefined);
+  const addReviewMutation = useAddProductReviewMutation(
+    shouldUseApi ? Number(numericId) : undefined
+  );
   const queryClient = useQueryClient();
   const addToCartMutation = useMutation({
     mutationFn: async () => {
@@ -87,6 +94,35 @@ export const ProductContainer = () => {
   const state = useProductState(resolvedProduct);
   const categoryState = useCategoryState();
 
+  const formattedReviews = useMemo(() => {
+    if (!reviewsQuery.data || !shouldUseApi) return reviews;
+    return reviewsQuery.data.map(review => ({
+      id: review.id.toString(),
+      author: review.reviewer_name || 'Anonymous',
+      date: new Date(review.created_at).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+      rating: review.rating,
+      title: review.review_text.split('. ')[0]?.slice(0, 60) || 'Review',
+      body: review.review_text,
+      helpful: 0,
+    }));
+  }, [reviewsQuery.data, shouldUseApi]);
+
+  const reviewBreakdown = useMemo(() => {
+    if (!shouldUseApi || formattedReviews.length === 0) return ratingBreakdown;
+    const total = formattedReviews.length;
+    return [5, 4, 3, 2, 1].map(star => {
+      const count = formattedReviews.filter(item => item.rating === star).length;
+      return {
+        label: `${star} star`,
+        percent: total === 0 ? 0 : Math.round((count / total) * 100),
+      };
+    });
+  }, [formattedReviews, shouldUseApi]);
+
   useEffect(() => {
     if (shouldUseApi && productQuery.isLoading) {
       return;
@@ -134,8 +170,17 @@ export const ProductContainer = () => {
         <ProductView
           product={resolvedProduct}
           stockStatus={stockStatus}
-          breakdown={ratingBreakdown}
-          reviews={reviews}
+          breakdown={reviewBreakdown}
+          reviews={formattedReviews}
+          reviewsLoading={reviewsQuery.isLoading}
+          reviewsError={reviewsQuery.error ? 'Failed to load reviews.' : null}
+          isReviewFormEnabled={isAuthed && !isGuest}
+          isReviewSubmitting={addReviewMutation.isLoading}
+          onSubmitReview={async payload => {
+            await addReviewMutation.mutateAsync(payload);
+          }}
+          onSignIn={() => navigate('/signin')}
+          recentlyViewedViewAllHref={isGuest ? '/products?guest=1' : '/products'}
           recentlyViewed={recentlyViewed}
           selectedRam={state.selectedRam}
           selectedStorage={state.selectedStorage}

@@ -6,8 +6,11 @@ import categoryPlaneUrl from '@/assets/icons/category-plane.svg';
 import categoryTagUrl from '@/assets/icons/category-tag.svg';
 import chevronDownUrl from '@/assets/icons/chevron-down.svg';
 import collapseLeftUrl from '@/assets/icons/collapse-left.svg';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { IconCircleButton } from '@/design-system';
+import { useCategoriesQuery } from '@/features/products';
+import { useQuery } from '@tanstack/react-query';
+import { listSubCategories } from '@/api-sdk/sdk.gen';
 
 interface SidebarCategoriesProps {
   isCollapsed: boolean;
@@ -16,17 +19,15 @@ interface SidebarCategoriesProps {
   onToggleCategory: (category: string) => void;
 }
 
-const categories = [
-  {
-    name: 'Electronics',
-    icon: categoryBoxUrl,
-    children: ['Laptop', 'Tab', 'Phone'],
-  },
-  { name: 'Furniture', icon: categoryChairUrl },
-  { name: 'Home Essentials', icon: categoryHomeUrl },
-  { name: 'Travel Essentials', icon: categoryPlaneUrl },
-  { name: 'Accessories', icon: categoryTagUrl },
-];
+const iconMap: Record<string, string> = {
+  electronics: categoryBoxUrl,
+  furniture: categoryChairUrl,
+  'home essentials': categoryHomeUrl,
+  'travel essentials': categoryPlaneUrl,
+  accessories: categoryTagUrl,
+};
+
+const slugify = (value: string) => value.toLowerCase().replace(/\s+/g, '-');
 
 export const SidebarCategories = ({
   isCollapsed,
@@ -34,6 +35,27 @@ export const SidebarCategories = ({
   onToggleCollapse,
   onToggleCategory,
 }: SidebarCategoriesProps) => {
+  const [searchParams] = useSearchParams();
+  const isGuest = searchParams.get('guest') === '1';
+  const categoriesQuery = useCategoriesQuery();
+  const subCategoriesQuery = useQuery({
+    queryKey: ['subcategories'],
+    queryFn: async () => {
+      const response = await listSubCategories();
+      return response.data;
+    },
+  });
+  const categories =
+    categoriesQuery.data?.map(category => ({
+      id: category.id,
+      name: category.name,
+      icon: iconMap[category.name.toLowerCase()] ?? categoryTagUrl,
+      children:
+        subCategoriesQuery.data
+          ?.filter(child => child.category_id === category.id)
+          .map(child => child.name) ?? [],
+    })) ?? [];
+
   return (
     <aside
       className={clsx(
@@ -68,63 +90,69 @@ export const SidebarCategories = ({
         Categories
       </p>
       <div className="mt-4 space-y-2">
-        {categories.map(category => {
-          const isExpanded = expandedCategory === category.name;
-          return (
-            <div key={category.name}>
-              <button
-                type="button"
-                onClick={() => onToggleCategory(category.name)}
-                className={clsx(
-                  'flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-sm font-medium',
-                  isExpanded ? 'bg-primary/10 text-primary' : 'text-text-secondary'
-                )}
-              >
-                <span className="flex items-center gap-3">
-                  <img src={category.icon} alt="" aria-hidden="true" className="h-4 w-4" />
-                  {category.name === 'Electronics' ? (
+        {categoriesQuery.isLoading ? (
+          <p className={clsx('text-sm text-text-tertiary', isCollapsed && 'sr-only')}>
+            Loading categories...
+          </p>
+        ) : categories.length === 0 ? (
+          <p className={clsx('text-sm text-text-tertiary', isCollapsed && 'sr-only')}>
+            No categories available.
+          </p>
+        ) : (
+          categories.map(category => {
+            const isExpanded = expandedCategory === category.name;
+            const categorySlug = slugify(category.name);
+            const categoryLink = `/category/${categorySlug}${isGuest ? '?guest=1' : ''}`;
+            return (
+              <div key={category.name}>
+                <button
+                  type="button"
+                  onClick={() => onToggleCategory(category.name)}
+                  className={clsx(
+                    'flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-sm font-medium',
+                    isExpanded ? 'bg-primary/10 text-primary' : 'text-text-secondary'
+                  )}
+                >
+                  <span className="flex items-center gap-3">
+                    <img src={category.icon} alt="" aria-hidden="true" className="h-4 w-4" />
                     <Link
-                      to="/category/electronics"
+                      to={categoryLink}
                       className={clsx(isCollapsed && 'sr-only')}
                       onClick={event => event.stopPropagation()}
                     >
                       {category.name}
                     </Link>
-                  ) : (
-                    <span className={clsx(isCollapsed && 'sr-only')}>{category.name}</span>
-                  )}
-                </span>
-                <img
-                  src={chevronDownUrl}
-                  alt=""
-                  aria-hidden="true"
-                  className={clsx(
-                    'h-4 w-4 transition-transform',
-                    isExpanded ? 'rotate-180' : 'rotate-0',
-                    isCollapsed && 'hidden'
-                  )}
-                />
-              </button>
-              {category.children && isExpanded && !isCollapsed ? (
-                <div className="ml-10 mt-2 space-y-2 text-sm text-text-secondary">
-                  {category.children.map(child => {
-                    const childSlug =
-                      child.toLowerCase() === 'laptop' ? 'laptops' : child.toLowerCase();
-                    return (
-                      <Link
-                        key={child}
-                        to={`/category/electronics?sub=${childSlug}`}
-                        className="block w-full text-left"
-                      >
-                        {child}
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
+                  </span>
+                  <img
+                    src={chevronDownUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className={clsx(
+                      'h-4 w-4 transition-transform',
+                      isExpanded ? 'rotate-180' : 'rotate-0',
+                      isCollapsed && 'hidden'
+                    )}
+                  />
+                </button>
+                {category.children && category.children.length > 0 && isExpanded && !isCollapsed ? (
+                  <div className="ml-10 mt-2 space-y-2 text-sm text-text-secondary">
+                    {category.children.map(child => {
+                      const childSlug = slugify(child);
+                      const childLink = `/category/${categorySlug}?sub=${childSlug}${
+                        isGuest ? '&guest=1' : ''
+                      }`;
+                      return (
+                        <Link key={child} to={childLink} className="block w-full text-left">
+                          {child}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })
+        )}
       </div>
     </aside>
   );

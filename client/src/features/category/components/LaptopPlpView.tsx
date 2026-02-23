@@ -47,6 +47,14 @@ export const LaptopPlpView = ({
         return selectedSet.has(value.toLowerCase().replace(/\s+/g, ''));
       };
 
+      const matchesOption = (groupId: string, keywords?: string[]) => {
+        const selectedSet = selected[groupId];
+        if (!selectedSet || selectedSet.size === 0) return true;
+        if (!keywords || keywords.length === 0) return true;
+        const haystack = `${product.title} ${product.description ?? ''}`.toLowerCase();
+        return keywords.some(keyword => haystack.includes(keyword));
+      };
+
       const brandKey = product.brand.toLowerCase();
       const ramKey = product.ram.toLowerCase();
       const storageKey = product.storage.toLowerCase().includes('1tb')
@@ -61,12 +69,23 @@ export const LaptopPlpView = ({
         : product.processor.toLowerCase().includes('ryzen 7')
           ? 'ryzen-7'
           : 'ryzen-5';
+      const ratingKey = product.rating >= 4 ? '4-up' : product.rating >= 3 ? '3-up' : '2-up';
+      const stockKey = product.outOfStock ? 'out-of-stock' : 'in-stock';
 
       return (
         matchesGroup('brand', brandKey) &&
         matchesGroup('ram', ramKey) &&
         matchesGroup('storage', storageKey) &&
         matchesGroup('processor', processorKey) &&
+        matchesGroup('rating', ratingKey) &&
+        matchesGroup('stock', stockKey) &&
+        matchesOption(
+          'feature',
+          filters
+            .find(group => group.id === 'feature')
+            ?.options.filter(option => selected['feature']?.has(option.id))
+            .flatMap(option => option.keywords ?? [])
+        ) &&
         product.price >= selectedMin &&
         product.price <= selectedMax
       );
@@ -79,7 +98,7 @@ export const LaptopPlpView = ({
     });
 
     return sorted;
-  }, [products, selected, selectedMin, selectedMax, sortKey]);
+  }, [filters, products, selected, selectedMin, selectedMax, sortKey]);
 
   const handleToggle = (groupId: string, optionId: string) => {
     setSelected(prev => {

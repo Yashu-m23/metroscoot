@@ -6,7 +6,7 @@ import { electronicsCategoryData } from '../mockData';
 import { CategoryView } from '../components/CategoryView';
 import { LaptopPlpView } from '../components/LaptopPlpView';
 import { useCategoryState } from '../hooks';
-import { laptopFilters } from '../laptopData';
+import { buildFiltersForSubcategory } from '../subcategoryFilters';
 import { useCategoriesQuery, useProductsQuery, useSubCategoriesQuery } from '@/features/products';
 import type { CategoryProduct, LaptopProduct } from '../types';
 
@@ -96,6 +96,7 @@ export const CategoryContainer = () => {
     return productsQuery.data.items.map(item => ({
       id: item.id.toString(),
       title: item.name,
+      description: item.description || '',
       brand: item.brand || 'Unknown',
       ram: 'N/A',
       storage: 'N/A',
@@ -114,12 +115,32 @@ export const CategoryContainer = () => {
     }));
   }, [productsQuery.data]);
 
+  const resolvedSubcategoryName = useMemo(() => {
+    if (!subCategory) return null;
+    if (subCategoriesQuery.data) {
+      const normalized = subCategory.toLowerCase();
+      const match = subCategoriesQuery.data.find(
+        item => item.name.toLowerCase().replace(/\s+/g, '-') === normalized
+      );
+      return match?.name ?? titleCase(subCategory);
+    }
+    return titleCase(subCategory);
+  }, [subCategory, subCategoriesQuery.data]);
+
+  const subcategoryFilters = useMemo(() => {
+    if (!resolvedSubcategoryName) return [];
+    return buildFiltersForSubcategory(resolvedSubcategoryName, laptopProducts);
+  }, [laptopProducts, resolvedSubcategoryName]);
+
   const statusMessage =
     productsQuery.isLoading || categoriesQuery.isLoading
       ? 'Loading products...'
       : productsQuery.error || categoriesQuery.error
         ? 'Failed to load products.'
         : undefined;
+
+  const categoryNotFound =
+    !categoriesQuery.isLoading && categoriesQuery.data && resolvedCategoryId === null;
 
   return (
     <ShopShell
@@ -146,10 +167,24 @@ export const CategoryContainer = () => {
           ) : null}
         </div>
       ) : null}
-      {slug === 'electronics' && subCategory === 'laptops' ? (
+      {categoryNotFound ? (
+        <div className="mx-auto max-w-[1189px] px-6 py-16 text-center">
+          <p className="text-lg font-semibold text-text-primary">Category not found</p>
+          <p className="mt-2 text-sm text-text-tertiary">
+            Try browsing other categories or return home.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate(`/${isGuest ? '?guest=1' : ''}`)}
+            className="mt-6 text-sm font-semibold text-primary"
+          >
+            Go to Home
+          </button>
+        </div>
+      ) : subCategory ? (
         <LaptopPlpView
-          title="Laptops"
-          filters={laptopFilters}
+          title={resolvedSubcategoryName ?? titleCase(subCategory)}
+          filters={subcategoryFilters}
           products={laptopProducts}
           totalCount={productsQuery.data?.total ?? 0}
           skip={skip}
@@ -174,6 +209,7 @@ export const CategoryContainer = () => {
             const queryString = nextParams.toString();
             navigate(`/category/${slug}${queryString ? `?${queryString}` : ''}`);
           }}
+          viewAllHref={`/category/${slug}${isGuest ? '?guest=1' : ''}`}
           totalCount={productsQuery.data?.total ?? 0}
           skip={skip}
           limit={limit}

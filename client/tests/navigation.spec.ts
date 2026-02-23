@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HomePage, CategoryPage } from './pages';
+import { HomePage } from './pages';
 
 /**
  * Home Navigation Test Suite
@@ -7,11 +7,9 @@ import { HomePage, CategoryPage } from './pages';
 
 test.describe('Home page', () => {
   let home: HomePage;
-  let category: CategoryPage;
 
   test.beforeEach(async ({ page }) => {
     home = new HomePage(page);
-    category = new CategoryPage(page);
     await home.goto();
   });
 
@@ -19,10 +17,9 @@ test.describe('Home page', () => {
     await home.shouldBeVisible();
   });
 
-  test('featured view all navigates to category page', async ({ page }) => {
+  test('featured view all navigates to products page', async ({ page }) => {
     await home.clickViewAllFeatured();
 
-    await expect(page).toHaveURL(/\/category\/featured/);
-    await category.shouldBeVisible();
+    await expect(page).toHaveURL(/\/products/);
   });
 });

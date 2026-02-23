@@ -17,6 +17,12 @@ interface ProductViewProps {
   stockStatus: 'in' | 'out' | 'low';
   breakdown: RatingBreakdown[];
   reviews: ReviewItem[];
+  reviewsLoading?: boolean;
+  reviewsError?: string | null;
+  isReviewFormEnabled?: boolean;
+  isReviewSubmitting?: boolean;
+  onSubmitReview?: (payload: { rating: number; reviewText: string }) => Promise<void>;
+  recentlyViewedViewAllHref?: string;
   recentlyViewed: RecentlyViewedItem[];
   selectedRam: ProductVariantOption;
   selectedStorage: ProductVariantOption;
@@ -40,6 +46,12 @@ export const ProductView = ({
   stockStatus,
   breakdown,
   reviews,
+  reviewsLoading,
+  reviewsError,
+  isReviewFormEnabled,
+  isReviewSubmitting,
+  onSubmitReview,
+  recentlyViewedViewAllHref,
   recentlyViewed,
   selectedRam,
   selectedStorage,
@@ -111,11 +123,18 @@ export const ProductView = ({
           reviewCount={product.reviewCount}
           breakdown={breakdown}
           reviews={reviews}
+          isLoading={reviewsLoading}
+          error={reviewsError}
+          isFormEnabled={isReviewFormEnabled}
+          isSubmitting={isReviewSubmitting}
+          onSubmit={onSubmitReview}
+          onSignIn={onSignIn}
         />
       ) : null}
       {stockStatus === 'in' ? (
         <RecentlyViewed
           items={recentlyViewed}
+          viewAllHref={recentlyViewedViewAllHref ?? '/products'}
           onItemClick={() => {
             // placeholder
           }}

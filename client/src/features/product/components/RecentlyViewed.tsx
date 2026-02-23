@@ -1,27 +1,28 @@
 import starIconUrl from '@/assets/icons/star.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
+import { Link } from 'react-router-dom';
 import type { RecentlyViewedItem } from '../types';
 
 interface RecentlyViewedProps {
   items: RecentlyViewedItem[];
   onItemClick?: (id: string) => void;
   onLike?: (id: string) => void;
+  viewAllHref?: string;
 }
 
-export const RecentlyViewed = ({ items, onItemClick, onLike }: RecentlyViewedProps) => {
+export const RecentlyViewed = ({
+  items,
+  onItemClick,
+  onLike,
+  viewAllHref = '/products',
+}: RecentlyViewedProps) => {
   return (
     <section className="mt-12">
       <div className="flex items-center justify-between">
         <h3 className="text-xl font-semibold text-text-primary">Recently Viewed</h3>
-        <button
-          type="button"
-          className="text-sm font-semibold text-primary"
-          onClick={() => {
-            // placeholder
-          }}
-        >
+        <Link to={viewAllHref} className="text-sm font-semibold text-primary">
           View All
-        </button>
+        </Link>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-4">
         {items.map(item => (

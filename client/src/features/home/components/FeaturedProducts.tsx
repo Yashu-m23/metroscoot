@@ -7,6 +7,7 @@ interface FeaturedProductsProps {
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
   onProductClick: (id: string) => void;
+  viewAllHref?: string;
 }
 
 export const FeaturedProducts = ({
@@ -14,13 +15,14 @@ export const FeaturedProducts = ({
   favoriteIds,
   onToggleFavorite,
   onProductClick,
+  viewAllHref = '/products',
 }: FeaturedProductsProps) => {
   return (
     <section className="pt-12">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-text-primary">Featured Products</h2>
         <Link
-          to="/category/featured"
+          to={viewAllHref}
           className="rounded-[8px] border border-border px-4 py-2 text-sm font-medium text-primary"
         >
           View All
