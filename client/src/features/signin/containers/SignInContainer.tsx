@@ -1,21 +1,21 @@
-import { useState } from 'react';
 import { useSignInForm } from '../hooks';
-import { SignInForm, SignInErrorModal } from '../components';
+import { SignInForm } from '../components';
 
 /**
  * Container component for Sign In
  * Manages form state and validation logic
  */
 export const SignInContainer = () => {
-  const [showError, setShowError] = useState(false);
-  const { values, isValid, emailError, handleChange, markEmailTouched, handleSubmit } =
-    useSignInForm();
-
-  const handleSubmitWithError = () => {
-    handleSubmit();
-    // TODO: Show error modal only on failed sign-in response.
-    setShowError(true);
-  };
+  const {
+    values,
+    isValid,
+    emailError,
+    serverError,
+    isSubmitting,
+    handleChange,
+    markEmailTouched,
+    handleSubmit,
+  } = useSignInForm();
 
   return (
     <>
@@ -23,14 +23,11 @@ export const SignInContainer = () => {
         values={values}
         onChange={handleChange}
         emailError={emailError}
+        serverError={serverError}
         onEmailTouched={markEmailTouched}
-        onSubmit={handleSubmitWithError}
+        onSubmit={handleSubmit}
         isValid={isValid}
-      />
-      <SignInErrorModal
-        isOpen={showError}
-        onClose={() => setShowError(false)}
-        onTryAgain={() => setShowError(false)}
+        isSubmitting={isSubmitting}
       />
     </>
   );

@@ -1,4 +1,10 @@
 import { useMemo, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { register } from '@/api-sdk';
+import type { RegisterRequest, TokenResponse } from '@/api-sdk';
+import { useNavigate } from 'react-router-dom';
+import { setAuthToken } from '@/utils/authToken';
+import { setUserName } from '@/utils/userProfile';
 import type { SignUpFormValues } from '../types';
 
 const initialValues: SignUpFormValues = {
@@ -12,6 +18,8 @@ interface UseSignUpFormResult {
   values: SignUpFormValues;
   isValid: boolean;
   confirmPasswordError?: string;
+  serverError?: string;
+  isSubmitting: boolean;
   handleChange: (field: keyof SignUpFormValues, value: string) => void;
   markConfirmPasswordTouched: () => void;
   handleSubmit: () => void;
@@ -20,6 +28,30 @@ interface UseSignUpFormResult {
 export const useSignUpForm = (): UseSignUpFormResult => {
   const [values, setValues] = useState<SignUpFormValues>(initialValues);
   const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
+  const [serverError, setServerError] = useState<string | undefined>(undefined);
+  const navigate = useNavigate();
+
+  const mutation = useMutation<TokenResponse, Error, RegisterRequest>({
+    mutationFn: async requestData => {
+      const response = await register({ body: requestData });
+
+      if (!response.data) {
+        throw new Error('Registration failed');
+      }
+
+      return response.data;
+    },
+    onSuccess: data => {
+      setAuthToken(data.access_token);
+      setUserName(values.fullName.trim());
+      setServerError(undefined);
+      navigate('/signup-success');
+    },
+    onError: error => {
+      const message = error.message || 'Registration failed';
+      setServerError(message);
+    },
+  });
 
   const isValid = useMemo(() => {
     const isComplete =
@@ -52,6 +84,9 @@ export const useSignUpForm = (): UseSignUpFormResult => {
 
   const handleChange = (field: keyof SignUpFormValues, value: string) => {
     setValues(prev => ({ ...prev, [field]: value }));
+    if (serverError) {
+      setServerError(undefined);
+    }
   };
 
   const markConfirmPasswordTouched = () => {
@@ -59,13 +94,20 @@ export const useSignUpForm = (): UseSignUpFormResult => {
   };
 
   const handleSubmit = () => {
-    // Placeholder for API integration
+    if (!isValid) return;
+    mutation.mutate({
+      full_name: values.fullName.trim(),
+      email: values.email.trim(),
+      password: values.password,
+    });
   };
 
   return {
     values,
     isValid,
     confirmPasswordError,
+    serverError,
+    isSubmitting: mutation.isPending,
     handleChange,
     markConfirmPasswordTouched,
     handleSubmit,
