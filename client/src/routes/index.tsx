@@ -10,6 +10,7 @@ import {
   Category,
   Product,
   Compare,
+  Cart,
 } from '@/pages';
 
 export const router = createHashRouter([
@@ -52,5 +53,9 @@ export const router = createHashRouter([
   {
     path: '/compare',
     element: <Compare />,
+  },
+  {
+    path: '/cart',
+    element: <Cart />,
   },
 ]);

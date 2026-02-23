@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import avatarUrl from '@/assets/icons/avatar.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
 import cartIconUrl from '@/assets/icons/cart.svg';
@@ -6,6 +7,7 @@ import { Badge, SearchInput } from '@/design-system';
 import { SearchDropdown } from './SearchDropdown';
 
 export const HeaderBar = () => {
+  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -56,7 +58,7 @@ export const HeaderBar = () => {
           className="relative cursor-pointer"
           aria-label="Cart"
           onClick={() => {
-            // placeholder
+            navigate('/cart');
           }}
         >
           <img src={cartIconUrl} alt="" aria-hidden="true" className="h-5 w-5" />
