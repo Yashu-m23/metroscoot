@@ -7,3 +7,4 @@ export { SignInSuccessPage } from './SignInSuccessPageModel';
 export { CategoryPage } from './CategoryPageModel';
 export { ProductPage } from './ProductPageModel';
 export { ComparePage } from './ComparePageModel';
+export { CartPage } from './CartPageModel';

@@ -8,3 +8,4 @@ export { SignInSuccess } from './SignInSuccess';
 export { Category } from './Category';
 export { Product } from './Product';
 export { Compare } from './Compare';
+export { Cart } from './Cart';
