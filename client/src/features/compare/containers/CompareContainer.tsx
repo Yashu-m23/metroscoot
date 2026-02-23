@@ -1,6 +1,7 @@
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import { useCategoryState } from '@/features/category/hooks';
+import { useWishlistState } from '@/features/wishlist/hooks';
 import { useCompareState } from '../hooks';
 import CompareHeader from '../components/CompareHeader';
 import CompareCard from '../components/CompareCard';
@@ -16,7 +17,8 @@ import { useQuery } from '@tanstack/react-query';
 import { listSubCategories } from '@/api-sdk/sdk.gen';
 
 export const CompareContainer = () => {
-  const categoryState = useCategoryState();
+  const wishlistState = useWishlistState();
+  const categoryState = useCategoryState(wishlistState);
   const [searchParams] = useSearchParams();
   const subcategory = searchParams.get('sub') || 'laptops';
   const [compareProducts, setCompareProducts] = useState(defaultCompareProducts);

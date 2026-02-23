@@ -6,6 +6,7 @@ import { electronicsCategoryData } from '../mockData';
 import { CategoryView } from '../components/CategoryView';
 import { LaptopPlpView } from '../components/LaptopPlpView';
 import { useCategoryState } from '../hooks';
+import { useWishlistState } from '@/features/wishlist/hooks';
 import { buildFiltersForSubcategory } from '../subcategoryFilters';
 import { useCategoriesQuery, useProductsQuery, useSubCategoriesQuery } from '@/features/products';
 import type { CategoryProduct, LaptopProduct } from '../types';
@@ -25,7 +26,8 @@ export const CategoryContainer = () => {
   const [searchParams] = useSearchParams();
   const subCategory = searchParams.get('sub');
   const isGuest = searchParams.get('guest') === '1';
-  const state = useCategoryState(isGuest);
+  const wishlistState = useWishlistState({ isGuest });
+  const state = useCategoryState(wishlistState, isGuest);
   const navigate = useNavigate();
   const [skip, setSkip] = useState(0);
   const limit = 20;
@@ -186,6 +188,8 @@ export const CategoryContainer = () => {
           title={resolvedSubcategoryName ?? titleCase(subCategory)}
           filters={subcategoryFilters}
           products={laptopProducts}
+          favoriteIds={state.favoriteIds}
+          onToggleFavorite={state.toggleFavorite}
           totalCount={productsQuery.data?.total ?? 0}
           skip={skip}
           limit={limit}

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import { useCategoryState } from '@/features/category/hooks';
+import { useWishlistState } from '../hooks';
 import { useAddToCartMutation } from '@/features/cart/hooks';
 import { getAuthToken } from '@/utils/authToken';
 import type { WishlistItemOut } from '@/api-sdk/types.gen';
@@ -18,10 +19,11 @@ import {
 import type { WishlistItemView } from '../types';
 
 export const WishlistContainer = () => {
-  const categoryState = useCategoryState();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isGuest = searchParams.get('guest') === '1';
+  const wishlistState = useWishlistState({ isGuest });
+  const categoryState = useCategoryState(wishlistState, isGuest);
   const isAuthed = Boolean(getAuthToken());
 
   const wishlistQuery = useWishlistQuery(!isGuest && isAuthed);

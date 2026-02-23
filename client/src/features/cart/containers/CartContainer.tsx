@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCategoryState } from '@/features/category/hooks';
+import { useWishlistState } from '@/features/wishlist/hooks';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import CartHeader from '../components/CartHeader';
@@ -18,10 +19,11 @@ import {
 import { getAuthToken } from '@/utils/authToken';
 
 export const CartContainer = () => {
-  const categoryState = useCategoryState();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isGuest = searchParams.get('guest') === '1';
+  const wishlistState = useWishlistState({ isGuest });
+  const categoryState = useCategoryState(wishlistState, isGuest);
   const isAuthed = Boolean(getAuthToken());
   const cartQuery = useCartQuery(!isGuest && isAuthed);
   const addToCartMutation = useAddToCartMutation();

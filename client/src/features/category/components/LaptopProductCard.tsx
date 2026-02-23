@@ -7,9 +7,15 @@ interface LaptopProductCardProps {
   item: LaptopProduct;
   onToggleFavorite?: (id: string) => void;
   onClick?: (id: string) => void;
+  isFavorite?: boolean;
 }
 
-export const LaptopProductCard = ({ item, onToggleFavorite, onClick }: LaptopProductCardProps) => {
+export const LaptopProductCard = ({
+  item,
+  onToggleFavorite,
+  onClick,
+  isFavorite = false,
+}: LaptopProductCardProps) => {
   return (
     <div
       role="button"
@@ -46,7 +52,12 @@ export const LaptopProductCard = ({ item, onToggleFavorite, onClick }: LaptopPro
             onToggleFavorite?.(item.id);
           }}
         >
-          <img src={heartIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
+          <img
+            src={heartIconUrl}
+            alt=""
+            aria-hidden="true"
+            className={clsx('h-4 w-4', isFavorite ? 'opacity-100' : 'opacity-70')}
+          />
         </button>
         {item.outOfStock ? (
           <span className="absolute inset-0 flex items-center justify-center">
