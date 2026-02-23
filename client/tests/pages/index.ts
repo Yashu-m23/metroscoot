@@ -6,3 +6,4 @@ export { SignInPage } from './SignInPageModel';
 export { SignInSuccessPage } from './SignInSuccessPageModel';
 export { CategoryPage } from './CategoryPageModel';
 export { ProductPage } from './ProductPageModel';
+export { ComparePage } from './ComparePageModel';
