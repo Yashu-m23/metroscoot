@@ -4,6 +4,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { LaptopFilters } from './LaptopFilters';
 import { LaptopSortBar } from './LaptopSortBar';
 import { LaptopProductGrid } from './LaptopProductGrid';
+import Pagination from './Pagination';
 
 interface LaptopPlpViewProps {
   title: string;
@@ -19,6 +20,8 @@ export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) 
   const [sortKey, setSortKey] = useState<LaptopSortKey>('price-asc');
   const [selectedMin, setSelectedMin] = useState(MIN_PRICE);
   const [selectedMax, setSelectedMax] = useState(MAX_PRICE);
+  const [skip, setSkip] = useState(0);
+  const limit = 20;
 
   const filteredProducts = useMemo(() => {
     const matchesFilters = (product: LaptopProduct) => {
@@ -74,15 +77,21 @@ export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) 
       next[groupId] = group;
       return next;
     });
+    setSkip(0);
   };
 
   const handleMinChange = (value: number) => {
     setSelectedMin(Math.min(value, selectedMax - 50));
+    setSkip(0);
   };
 
   const handleMaxChange = (value: number) => {
     setSelectedMax(Math.max(value, selectedMin + 50));
+    setSkip(0);
   };
+
+  const totalCount = filteredProducts.length;
+  const pagedProducts = filteredProducts.slice(skip, skip + limit);
 
   return (
     <div className="mx-auto max-w-[1182px] px-6 py-4">
@@ -113,12 +122,24 @@ export const LaptopPlpView = ({ title, filters, products }: LaptopPlpViewProps) 
           />
         </div>
         <div className="flex-1 space-y-6">
-          <LaptopSortBar sortKey={sortKey} onChange={setSortKey} />
+          <LaptopSortBar
+            sortKey={sortKey}
+            onChange={key => {
+              setSortKey(key);
+              setSkip(0);
+            }}
+          />
           <LaptopProductGrid
-            items={filteredProducts}
+            items={pagedProducts}
             onProductClick={() => {
               // placeholder
             }}
+          />
+          <Pagination
+            totalCount={totalCount}
+            skip={skip}
+            limit={limit}
+            onPageChange={page => setSkip((page - 1) * limit)}
           />
         </div>
       </div>

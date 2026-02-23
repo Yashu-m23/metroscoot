@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Button } from '@/design-system';
 import type { CategoryProduct } from '../types';
 import { ProductCard } from '@/features/home/components/ProductCard';
+import Pagination from './Pagination';
 
 interface CategoryFeaturedProductsProps {
   items: CategoryProduct[];
@@ -13,6 +15,11 @@ export const CategoryFeaturedProducts = ({
   favoriteIds,
   onToggleFavorite,
 }: CategoryFeaturedProductsProps) => {
+  const [skip, setSkip] = useState(0);
+  const limit = 20;
+  const totalCount = items.length;
+  const pagedItems = items.slice(skip, skip + limit);
+
   return (
     <section className="pt-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -27,7 +34,7 @@ export const CategoryFeaturedProducts = ({
         </Button>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-4 md:grid-cols-2">
-        {items.map(item => (
+        {pagedItems.map(item => (
           <ProductCard
             key={item.id}
             item={item}
@@ -42,6 +49,13 @@ export const CategoryFeaturedProducts = ({
           />
         ))}
       </div>
+      <Pagination
+        totalCount={totalCount}
+        skip={skip}
+        limit={limit}
+        onPageChange={page => setSkip((page - 1) * limit)}
+        className="mt-6"
+      />
     </section>
   );
 };
