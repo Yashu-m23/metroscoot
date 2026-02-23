@@ -175,11 +175,10 @@ export const ProductContainer = () => {
           reviewsLoading={reviewsQuery.isLoading}
           reviewsError={reviewsQuery.error ? 'Failed to load reviews.' : null}
           isReviewFormEnabled={isAuthed && !isGuest}
-          isReviewSubmitting={addReviewMutation.isLoading}
+          isReviewSubmitting={addReviewMutation.isPending}
           onSubmitReview={async payload => {
             await addReviewMutation.mutateAsync(payload);
           }}
-          onSignIn={() => navigate('/signin')}
           recentlyViewedViewAllHref={isGuest ? '/products?guest=1' : '/products'}
           recentlyViewed={recentlyViewed}
           selectedRam={state.selectedRam}

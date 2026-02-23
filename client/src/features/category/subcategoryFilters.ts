@@ -42,7 +42,7 @@ const buildStockOptions = (products: LaptopProduct[]): LaptopFilterOption[] => [
   {
     id: 'out-of-stock',
     label: 'Out of Stock',
-    count: countBy(products, product => product.outOfStock),
+    count: countBy(products, product => Boolean(product.outOfStock)),
   },
 ];
 
