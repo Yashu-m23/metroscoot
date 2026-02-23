@@ -9,7 +9,7 @@ import { productDetail, ratingBreakdown, reviews, recentlyViewed } from '../mock
 import ProductView from '../components/ProductView';
 import { useProductQuery } from '@/features/products';
 import { addRecentlyViewed } from '@/utils/recentlyViewed';
-import { addToCart } from '@/api-sdk/sdk.gen';
+import { addToCart, addToWishlist } from '@/api-sdk/sdk.gen';
 import { useAddProductReviewMutation, useProductReviewsQuery } from '../hooks/useProductReviews';
 import { getAuthToken } from '@/utils/authToken';
 
@@ -43,6 +43,21 @@ export const ProductContainer = () => {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
+    },
+  });
+  const addToWishlistMutation = useMutation({
+    mutationFn: async () => {
+      if (!numericId || !Number.isFinite(numericId)) {
+        return;
+      }
+      await addToWishlist({
+        body: {
+          product_id: Number(numericId),
+        },
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['wishlist'] });
     },
   });
   const baseStockStatus = useMemo(() => {
@@ -175,11 +190,10 @@ export const ProductContainer = () => {
           reviewsLoading={reviewsQuery.isLoading}
           reviewsError={reviewsQuery.error ? 'Failed to load reviews.' : null}
           isReviewFormEnabled={isAuthed && !isGuest}
-          isReviewSubmitting={addReviewMutation.isLoading}
+          isReviewSubmitting={addReviewMutation.isPending}
           onSubmitReview={async payload => {
             await addReviewMutation.mutateAsync(payload);
           }}
-          onSignIn={() => navigate('/signin')}
           recentlyViewedViewAllHref={isGuest ? '/products?guest=1' : '/products'}
           recentlyViewed={recentlyViewed}
           selectedRam={state.selectedRam}
@@ -194,6 +208,15 @@ export const ProductContainer = () => {
           onSelectColor={id =>
             state.setSelectedColor(resolvedProduct.colors.find(color => color.id === id)!)
           }
+          onAddToWishlist={() => {
+            if (isGuest) {
+              setShowSignInToast(true);
+              return;
+            }
+            if (shouldUseApi) {
+              addToWishlistMutation.mutate();
+            }
+          }}
           onAddToCart={() => {
             if (isGuest) {
               setShowSignInToast(true);
@@ -210,6 +233,18 @@ export const ProductContainer = () => {
               return;
             }
             // placeholder
+          }}
+          onAddToCompare={() => {
+            if (isGuest) {
+              setShowSignInToast(true);
+              return;
+            }
+            const subParam = productQuery.data?.subcategory_name
+              ? productQuery.data.subcategory_name.toLowerCase().replace(/\s+/g, '-')
+              : resolvedProduct.title.toLowerCase().includes('laptop')
+                ? 'laptops'
+                : 'products';
+            navigate(`/compare?sub=${subParam}`);
           }}
           onCloseToast={() => state.setShowToast(false)}
           onCloseSignInToast={() => setShowSignInToast(false)}

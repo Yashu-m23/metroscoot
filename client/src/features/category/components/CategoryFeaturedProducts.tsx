@@ -1,4 +1,3 @@
-import { Button } from '@/design-system';
 import { Link } from 'react-router-dom';
 import type { CategoryProduct } from '../types';
 import { ProductCard } from '@/features/home/components/ProductCard';
@@ -36,9 +35,12 @@ export const CategoryFeaturedProducts = ({
             Hand-picked bestsellers and new arrivals
           </p>
         </div>
-        <Button className="rounded-[10px] px-5 py-2" size="sm" asChild>
-          <Link to={viewAllHref}>View All →</Link>
-        </Button>
+        <Link
+          to={viewAllHref}
+          className="rounded-[10px] bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-primary-hover"
+        >
+          View All →
+        </Link>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-4 md:grid-cols-2">
         {items.map(item => (

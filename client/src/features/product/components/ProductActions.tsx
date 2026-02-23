@@ -6,10 +6,16 @@ import boxOutlineUrl from '@/assets/icons/box-outline.svg';
 interface ProductActionsProps {
   onAddToCart: () => void;
   onBuyNow: () => void;
+  onAddToCompare?: () => void;
   stockStatus: 'in' | 'out' | 'low';
 }
 
-export const ProductActions = ({ onAddToCart, onBuyNow, stockStatus }: ProductActionsProps) => {
+export const ProductActions = ({
+  onAddToCart,
+  onBuyNow,
+  onAddToCompare,
+  stockStatus,
+}: ProductActionsProps) => {
   const isInStock = stockStatus === 'in';
   const isLowStock = stockStatus === 'low';
 
@@ -58,9 +64,7 @@ export const ProductActions = ({ onAddToCart, onBuyNow, stockStatus }: ProductAc
       {isInStock ? (
         <button
           type="button"
-          onClick={() => {
-            // placeholder
-          }}
+          onClick={onAddToCompare}
           className="h-[52px] w-full rounded-[8px] border-2 border-primary text-sm font-semibold text-primary"
         >
           Add to Compare

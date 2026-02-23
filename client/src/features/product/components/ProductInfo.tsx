@@ -19,6 +19,7 @@ interface ProductInfoProps {
   onSelectStorage: (option: ProductVariantOption) => void;
   onSelectProcessor: (option: ProductVariantOption) => void;
   onSelectColor: (id: string) => void;
+  onAddToWishlist: () => void;
 }
 
 const renderStars = (rating: number) => {
@@ -48,6 +49,7 @@ export const ProductInfo = ({
   onSelectStorage,
   onSelectProcessor,
   onSelectColor,
+  onAddToWishlist,
 }: ProductInfoProps) => {
   const isInStock = stockStatus === 'in';
   const isOutOfStock = stockStatus === 'out';
@@ -70,7 +72,7 @@ export const ProductInfo = ({
             type="button"
             className="rounded-[8px] border border-border bg-white p-2"
             onClick={() => {
-              // placeholder
+              onAddToWishlist();
             }}
           >
             <img src={heartIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
