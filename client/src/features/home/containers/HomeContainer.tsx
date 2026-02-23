@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getCart, listOrders } from '@/api-sdk/sdk.gen';
 import { getAuthToken } from '@/utils/authToken';
 import { getRecentlyViewed } from '@/utils/recentlyViewed';
+import { useCategoriesQuery } from '@/features/products';
 
 /**
  * Container component for Home
@@ -19,6 +20,7 @@ export const HomeContainer = () => {
   const state = useHomeState(isGuest);
   const navigate = useNavigate();
   const demoProductsQuery = useDemoProductsQuery();
+  const categoriesQuery = useCategoriesQuery();
   const authToken = getAuthToken();
   const canFetchProtected = Boolean(authToken) && !isGuest;
   const ordersQuery = useQuery({
@@ -55,6 +57,19 @@ export const HomeContainer = () => {
 
   const featuredProducts = demoItems.slice(0, 4);
   const trendingProducts = demoItems.slice(4, 8);
+
+  const apiCategoryCards = useMemo(() => {
+    if (!categoriesQuery.data) return categoryCards;
+    const fallbackImageByName = new Map(
+      categoryCards.map(card => [card.title.toLowerCase(), card.image])
+    );
+    return categoriesQuery.data.map(category => ({
+      id: category.id.toString(),
+      title: category.name,
+      items: category.description || 'Browse items',
+      image: category.image_url || fallbackImageByName.get(category.name.toLowerCase()) || '',
+    }));
+  }, [categoriesQuery.data]);
 
   const quickAccess = useMemo(() => {
     const formatter = new Intl.NumberFormat('en-US', {
@@ -149,7 +164,7 @@ export const HomeContainer = () => {
     <HomeView
       featuredProducts={featuredProducts}
       trendingProducts={trendingProducts}
-      categoryCards={categoryCards}
+      categoryCards={apiCategoryCards}
       promoSlides={promoSlides}
       quickAccess={quickAccess}
       footerCategories={footerCategories}

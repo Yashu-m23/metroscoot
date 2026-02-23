@@ -7,6 +7,7 @@ import { Badge, SearchInput } from '@/design-system';
 import { SearchDropdown } from './SearchDropdown';
 import { getAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
+import { useCartQuery } from '@/features/cart/hooks';
 import { getRecentSearches } from '@/utils/recentSearches';
 
 export const HeaderBar = () => {
@@ -17,6 +18,11 @@ export const HeaderBar = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const isLoggedIn = Boolean(getAuthToken());
   const recentSearches = getRecentSearches();
+  const cartQuery = useCartQuery(!isGuest && isLoggedIn);
+  const cartCount = useMemo(() => {
+    if (!cartQuery.data) return 0;
+    return cartQuery.data.reduce((sum, item) => sum + item.quantity, 0);
+  }, [cartQuery.data]);
   const userInitial = useMemo(() => {
     const name = getUserName();
     if (!name) return '';
@@ -108,9 +114,9 @@ export const HeaderBar = () => {
           }}
         >
           <img src={cartIconUrl} alt="" aria-hidden="true" className="h-5 w-5" />
-          {isGuest ? null : (
+          {isGuest || cartCount === 0 ? null : (
             <span className="absolute -right-3 -top-3">
-              <Badge value={1} className="bg-primary" />
+              <Badge value={cartCount} className="bg-primary" />
             </span>
           )}
         </button>

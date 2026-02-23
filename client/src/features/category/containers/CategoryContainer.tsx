@@ -121,6 +121,9 @@ export const CategoryContainer = () => {
         ? 'Failed to load products.'
         : undefined;
 
+  const categoryNotFound =
+    !categoriesQuery.isLoading && categoriesQuery.data && resolvedCategoryId === null;
+
   return (
     <ShopShell
       isSidebarCollapsed={state.isSidebarCollapsed}
@@ -146,7 +149,21 @@ export const CategoryContainer = () => {
           ) : null}
         </div>
       ) : null}
-      {slug === 'electronics' && subCategory === 'laptops' ? (
+      {categoryNotFound ? (
+        <div className="mx-auto max-w-[1189px] px-6 py-16 text-center">
+          <p className="text-lg font-semibold text-text-primary">Category not found</p>
+          <p className="mt-2 text-sm text-text-tertiary">
+            Try browsing other categories or return home.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate(`/${isGuest ? '?guest=1' : ''}`)}
+            className="mt-6 text-sm font-semibold text-primary"
+          >
+            Go to Home
+          </button>
+        </div>
+      ) : slug === 'electronics' && subCategory === 'laptops' ? (
         <LaptopPlpView
           title="Laptops"
           filters={laptopFilters}

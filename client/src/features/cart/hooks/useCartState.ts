@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { cartItem, orderSummaryDefaults } from '../mockData';
+import { orderSummaryDefaults } from '../mockData';
+import type { CartItemOut } from '@/api-sdk/types.gen';
 
 type CouponStatus = 'idle' | 'valid' | 'invalid';
 
-export const useCartState = () => {
-  const [quantity, setQuantity] = useState(1);
+export const useCartState = (items: CartItemOut[]) => {
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponStatus, setCouponStatus] = useState<CouponStatus>('idle');
@@ -18,8 +18,21 @@ export const useCartState = () => {
     return Number.isNaN(storedCount) ? 0 : storedCount;
   });
 
-  const subtotal = cartItem.price * quantity;
-  const discount = cartItem.savings * quantity;
+  const subtotal = useMemo(
+    () => items.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
+    [items]
+  );
+  const discount = useMemo(
+    () =>
+      items.reduce((sum, item) => {
+        const original = item.product.original_price;
+        if (!original || original <= item.product.price) {
+          return sum;
+        }
+        return sum + (original - item.product.price) * item.quantity;
+      }, 0),
+    [items]
+  );
   const tax = subtotal * orderSummaryDefaults.taxRate;
   const isFirstOrder = orderCount === 0;
   const couponDiscount = useMemo(() => {
@@ -100,7 +113,6 @@ export const useCartState = () => {
   };
 
   return {
-    quantity,
     couponInput,
     appliedCoupon,
     couponStatus,
@@ -110,9 +122,6 @@ export const useCartState = () => {
     setCouponSelected: handleCouponSelect,
     applyCoupon,
     clearCoupon,
-    setQuantity,
-    increment: () => setQuantity(value => value + 1),
-    decrement: () => setQuantity(value => (value > 1 ? value - 1 : 1)),
     totals: useMemo(
       () => ({
         subtotal,
