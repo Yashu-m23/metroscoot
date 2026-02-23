@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCategoryState } from '@/features/category/hooks';
+import { useWishlistState } from '@/features/wishlist/hooks';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import { useProductState } from '../hooks/useProductState';
@@ -9,7 +10,8 @@ import { productDetail, ratingBreakdown, reviews, recentlyViewed } from '../mock
 import ProductView from '../components/ProductView';
 import { useProductQuery } from '@/features/products';
 import { addRecentlyViewed } from '@/utils/recentlyViewed';
-import { addToCart, addToWishlist } from '@/api-sdk/sdk.gen';
+import { addToCart } from '@/api-sdk/sdk.gen';
+import { useAddToWishlistMutation } from '@/features/wishlist/hooks';
 import { useAddProductReviewMutation, useProductReviewsQuery } from '../hooks/useProductReviews';
 import { getAuthToken } from '@/utils/authToken';
 
@@ -45,21 +47,7 @@ export const ProductContainer = () => {
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
     },
   });
-  const addToWishlistMutation = useMutation({
-    mutationFn: async () => {
-      if (!numericId || !Number.isFinite(numericId)) {
-        return;
-      }
-      await addToWishlist({
-        body: {
-          product_id: Number(numericId),
-        },
-      });
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['wishlist'] });
-    },
-  });
+  const addToWishlistMutation = useAddToWishlistMutation();
   const baseStockStatus = useMemo(() => {
     if (productQuery.data && shouldUseApi) {
       return productQuery.data.stock > 0 ? 'in' : 'out';
@@ -107,7 +95,8 @@ export const ProductContainer = () => {
     };
   }, [productQuery.data, shouldUseApi, stockStatus]);
   const state = useProductState(resolvedProduct);
-  const categoryState = useCategoryState();
+  const wishlistState = useWishlistState({ isGuest });
+  const categoryState = useCategoryState(wishlistState, isGuest);
 
   const formattedReviews = useMemo(() => {
     if (!reviewsQuery.data || !shouldUseApi) return reviews;
@@ -214,7 +203,7 @@ export const ProductContainer = () => {
               return;
             }
             if (shouldUseApi) {
-              addToWishlistMutation.mutate();
+              addToWishlistMutation.mutate(Number(numericId));
             }
           }}
           onAddToCart={() => {

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
 import { useCategoryState } from '@/features/category/hooks';
+import { useWishlistState } from '@/features/wishlist/hooks';
 import { ProductCard } from '@/features/home/components/ProductCard';
 import Pagination from '@/features/category/components/Pagination';
 import { useCategoriesQuery } from '@/features/products';
@@ -14,9 +15,10 @@ import { listProducts, listSubCategories, searchProducts } from '@/api-sdk/sdk.g
 export const SearchResultsContainer = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const categoryState = useCategoryState();
   const query = searchParams.get('q') ?? '';
   const isGuest = searchParams.get('guest') === '1';
+  const wishlistState = useWishlistState({ isGuest });
+  const categoryState = useCategoryState(wishlistState, isGuest);
   const limit = 20;
   const page = Number(searchParams.get('page') ?? '1') || 1;
   const skip = (page - 1) * limit;

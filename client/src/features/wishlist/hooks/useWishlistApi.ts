@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getWishlist, removeFromWishlist } from '@/api-sdk/sdk.gen';
+import { addToWishlist, getWishlist, removeFromWishlist } from '@/api-sdk/sdk.gen';
 import { getAuthToken } from '@/utils/authToken';
 import type { WishlistItemOut } from '@/api-sdk/types.gen';
 
@@ -35,6 +35,22 @@ export const useRemoveFromWishlistMutation = () => {
       if (context?.previous) {
         queryClient.setQueryData(['wishlist'], context.previous);
       }
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['wishlist'] });
+    },
+  });
+};
+
+export const useAddToWishlistMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (productId: number) => {
+      await addToWishlist({
+        body: {
+          product_id: productId,
+        },
+      });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['wishlist'] });

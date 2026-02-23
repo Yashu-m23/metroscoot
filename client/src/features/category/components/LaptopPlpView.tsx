@@ -10,6 +10,8 @@ interface LaptopPlpViewProps {
   title: string;
   filters: LaptopFilterGroup[];
   products: LaptopProduct[];
+  favoriteIds?: Set<string>;
+  onToggleFavorite?: (id: string) => void;
   totalCount: number;
   skip: number;
   limit: number;
@@ -26,6 +28,8 @@ export const LaptopPlpView = ({
   title,
   filters,
   products,
+  favoriteIds,
+  onToggleFavorite,
   totalCount,
   skip,
   limit,
@@ -173,7 +177,12 @@ export const LaptopPlpView = ({
               {error}
             </div>
           ) : null}
-          <LaptopProductGrid items={pagedProducts} onProductClick={onProductClick} />
+          <LaptopProductGrid
+            items={pagedProducts}
+            onProductClick={onProductClick}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={onToggleFavorite}
+          />
           <Pagination
             totalCount={totalCount}
             skip={skip}

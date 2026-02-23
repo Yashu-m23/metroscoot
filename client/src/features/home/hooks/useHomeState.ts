@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-export const useHomeState = (isGuest = false) => {
+interface WishlistState {
+  favoriteIds: Set<string>;
+  toggleFavorite: (id: string) => void;
+}
+
+const fallbackWishlistState: WishlistState = {
+  favoriteIds: new Set<string>(),
+  toggleFavorite: () => {},
+};
+
+export const useHomeState = (wishlistState: WishlistState = fallbackWishlistState) => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState('Electronics');
   const [promoIndex, setPromoIndex] = useState(0);
-  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
-
-  const toggleFavorite = (id: string) => {
-    if (isGuest) return;
-    setFavorites(prev => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const toggleCategory = (category: string) => {
     setExpandedCategory(prev => (prev === category ? '' : category));
@@ -23,14 +27,6 @@ export const useHomeState = (isGuest = false) => {
     setPromoIndex(prev => (prev - 1 + count) % count);
   };
 
-  const favoriteIds = useMemo(() => {
-    if (isGuest) {
-      return new Set<string>();
-    }
-
-    return new Set(Object.keys(favorites).filter(id => favorites[id]));
-  }, [favorites, isGuest]);
-
   return {
     isSidebarCollapsed,
     setIsSidebarCollapsed,
@@ -39,8 +35,8 @@ export const useHomeState = (isGuest = false) => {
     promoIndex,
     nextPromo,
     prevPromo,
-    favoriteIds,
-    toggleFavorite,
+    favoriteIds: wishlistState.favoriteIds,
+    toggleFavorite: wishlistState.toggleFavorite,
   };
 };
 

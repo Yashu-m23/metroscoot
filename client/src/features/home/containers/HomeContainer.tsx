@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HomeView } from '../components';
 import { useHomeState } from '../hooks';
+import { useWishlistState } from '@/features/wishlist/hooks';
 import { categoryCards, promoSlides, footerCategories } from '../mockData';
 import { useDemoProductsQuery } from '@/features/products';
 import type { ProductItem } from '../types';
@@ -17,7 +18,8 @@ import { useCategoriesQuery } from '@/features/products';
 export const HomeContainer = () => {
   const [searchParams] = useSearchParams();
   const isGuest = searchParams.get('guest') === '1';
-  const state = useHomeState(isGuest);
+  const wishlistState = useWishlistState({ isGuest });
+  const state = useHomeState(wishlistState);
   const navigate = useNavigate();
   const demoProductsQuery = useDemoProductsQuery();
   const categoriesQuery = useCategoriesQuery();
