@@ -19,9 +19,11 @@ interface HomeViewProps {
     icon: string;
     items: { label: string; meta?: string; price?: string; status?: string }[];
     linkText?: string;
+    emptyMessage?: string;
   }[];
   footerCategories: string[];
   onProductClick: (id: string) => void;
+  onExploreCategory: (slug: string) => void;
   statusMessage?: string;
   onRetry?: () => void;
   state: {
@@ -45,6 +47,7 @@ export const HomeView = ({
   quickAccess,
   footerCategories,
   onProductClick,
+  onExploreCategory,
   statusMessage,
   onRetry,
   state,
@@ -67,7 +70,7 @@ export const HomeView = ({
           ) : null}
         </div>
       ) : null}
-      <HeroBanner />
+      <HeroBanner onExplore={() => onExploreCategory('electronics')} />
       <FeaturedProducts
         items={featuredProducts}
         favoriteIds={state.favoriteIds}

@@ -10,6 +10,7 @@ interface CategoryViewProps {
   favoriteIds: Set<string>;
   onToggleFavorite: (id: string) => void;
   onProductClick: (id: string) => void;
+  onSubcategoryClick?: (item: CategoryPageData['subcategories'][number]) => void;
   totalCount: number;
   skip: number;
   limit: number;
@@ -21,6 +22,7 @@ export const CategoryView = ({
   favoriteIds,
   onToggleFavorite,
   onProductClick,
+  onSubcategoryClick,
   totalCount,
   skip,
   limit,
@@ -36,7 +38,7 @@ export const CategoryView = ({
           stats={data.heroStats}
         />
       </div>
-      <SubcategorySection items={data.subcategories} />
+      <SubcategorySection items={data.subcategories} onItemClick={onSubcategoryClick} />
       <CategoryFeaturedProducts
         items={data.featuredProducts}
         favoriteIds={favoriteIds}

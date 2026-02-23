@@ -8,19 +8,18 @@ interface SearchDropdownProps {
   onSelect: (value: string) => void;
   onClose: () => void;
   inputValue: string;
+  recentSearches: string[];
   className?: string;
 }
 
-const recentSearches = ['sofa', 'watch'];
 const trendingSearches = ['Gaming Mouse', 'Mechanical Keyboard', 'USB-C Hub'];
-
-const allItems = [...recentSearches, ...trendingSearches];
 
 export const SearchDropdown = ({
   isOpen,
   onSelect,
   onClose,
   inputValue,
+  recentSearches,
   className = '',
 }: SearchDropdownProps) => {
   if (!isOpen) {
@@ -29,7 +28,8 @@ export const SearchDropdown = ({
 
   const trimmed = inputValue.trim().toLowerCase();
   const hasMatch =
-    trimmed.length === 0 || allItems.some(item => item.toLowerCase().includes(trimmed));
+    trimmed.length === 0 ||
+    [...recentSearches, ...trendingSearches].some(item => item.toLowerCase().includes(trimmed));
 
   return (
     <div className="absolute left-0 top-[55.5px] z-30 w-[620px]">
@@ -66,18 +66,22 @@ export const SearchDropdown = ({
                 </span>
                 Recent Searches
               </div>
-              <div className="mt-4 space-y-3 text-base text-text-primary">
-                {recentSearches.map(item => (
-                  <button
-                    key={item}
-                    type="button"
-                    className="block w-full text-left"
-                    onClick={() => onSelect(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
+              {recentSearches.length > 0 ? (
+                <div className="mt-4 space-y-3 text-base text-text-primary">
+                  {recentSearches.map(item => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="block w-full text-left"
+                      onClick={() => onSelect(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 text-sm text-text-tertiary">No recent searches yet.</p>
+              )}
             </div>
             <div className="h-px bg-border" />
             <div className="px-6 py-5">

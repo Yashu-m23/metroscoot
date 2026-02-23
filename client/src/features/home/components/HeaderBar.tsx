@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import avatarUrl from '@/assets/icons/avatar.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
@@ -7,6 +7,7 @@ import { Badge, SearchInput } from '@/design-system';
 import { SearchDropdown } from './SearchDropdown';
 import { getAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
+import { getRecentSearches } from '@/utils/recentSearches';
 
 export const HeaderBar = () => {
   const navigate = useNavigate();
@@ -15,11 +16,27 @@ export const HeaderBar = () => {
   const [searchValue, setSearchValue] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const isLoggedIn = Boolean(getAuthToken());
+  const recentSearches = getRecentSearches();
   const userInitial = useMemo(() => {
     const name = getUserName();
     if (!name) return '';
     return name.trim().charAt(0).toUpperCase();
   }, []);
+
+  const submitSearch = useCallback(
+    (value: string) => {
+      const trimmed = value.trim();
+      if (!trimmed) return;
+      const params = new URLSearchParams();
+      params.set('q', trimmed);
+      if (isGuest) {
+        params.set('guest', '1');
+      }
+      navigate(`/search?${params.toString()}`);
+      setIsDropdownOpen(false);
+    },
+    [isGuest, navigate]
+  );
 
   return (
     <div className="flex min-h-[42px] flex-col gap-4 py-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
@@ -30,12 +47,21 @@ export const HeaderBar = () => {
           value={searchValue}
           onChange={event => setSearchValue(event.target.value)}
           onFocus={() => setIsDropdownOpen(true)}
+          onKeyDown={event => {
+            if (event.key === 'Enter') {
+              submitSearch(searchValue);
+            }
+          }}
         />
         <SearchDropdown
           isOpen={isDropdownOpen}
-          onSelect={value => setSearchValue(value)}
+          onSelect={value => {
+            setSearchValue(value);
+            submitSearch(value);
+          }}
           onClose={() => setIsDropdownOpen(false)}
           inputValue={searchValue}
+          recentSearches={recentSearches}
         />
       </div>
       <div className="z-10 flex items-center gap-6 lg:justify-self-end">

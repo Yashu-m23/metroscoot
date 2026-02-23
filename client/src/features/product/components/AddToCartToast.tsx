@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import checkIconUrl from '@/assets/icons/check-circle.svg';
 import closeIconUrl from '@/assets/icons/close.svg';
 import cartIconUrl from '@/assets/icons/cart.svg';
@@ -8,6 +9,14 @@ interface AddToCartToastProps {
 }
 
 export const AddToCartToast = ({ isOpen, onClose }: AddToCartToastProps) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const timeout = window.setTimeout(() => {
+      onClose();
+    }, 6000);
+    return () => window.clearTimeout(timeout);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -27,7 +36,7 @@ export const AddToCartToast = ({ isOpen, onClose }: AddToCartToastProps) => {
           <img src={closeIconUrl} alt="Close" className="m-auto h-4 w-4" />
         </button>
       </div>
-      <div className="h-1 w-full rounded-b-[12px] bg-[#16A34A]" />
+      <div className="h-1 w-full rounded-b-[12px] bg-[#16A34A] animate-toast-progress" />
     </div>
   );
 };

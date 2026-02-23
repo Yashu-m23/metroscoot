@@ -10,6 +10,7 @@ interface QuickAccessProps {
     icon: string;
     items: { label: string; meta?: string; price?: string; status?: string }[];
     linkText?: string;
+    emptyMessage?: string;
   }[];
 }
 
@@ -31,6 +32,7 @@ export const QuickAccess = ({ items }: QuickAccessProps) => {
             icon={<img src={iconMap[card.icon]} alt="" aria-hidden="true" className="h-5 w-5" />}
             items={card.items}
             linkText={card.linkText}
+            emptyMessage={card.emptyMessage}
           />
         ))}
       </div>

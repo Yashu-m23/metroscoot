@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCategoryState } from '@/features/category/hooks';
 import { ShopShell } from '@/features/home/components/ShopShell';
 import { footerCategories } from '@/features/home/mockData';
@@ -7,6 +8,8 @@ import { useProductState } from '../hooks/useProductState';
 import { productDetail, ratingBreakdown, reviews, recentlyViewed } from '../mockData';
 import ProductView from '../components/ProductView';
 import { useProductQuery } from '@/features/products';
+import { addRecentlyViewed } from '@/utils/recentlyViewed';
+import { addToCart } from '@/api-sdk/sdk.gen';
 
 export const ProductContainer = () => {
   const { id } = useParams();
@@ -18,6 +21,23 @@ export const ProductContainer = () => {
   const numericId = id ? Number(id) : undefined;
   const shouldUseApi = Number.isFinite(numericId);
   const productQuery = useProductQuery(shouldUseApi ? Number(numericId) : undefined);
+  const queryClient = useQueryClient();
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      if (!numericId || !Number.isFinite(numericId)) {
+        return;
+      }
+      await addToCart({
+        body: {
+          product_id: Number(numericId),
+          quantity: 1,
+        },
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['cart'] });
+    },
+  });
   const baseStockStatus = useMemo(() => {
     if (productQuery.data && shouldUseApi) {
       return productQuery.data.stock > 0 ? 'in' : 'out';
@@ -67,6 +87,24 @@ export const ProductContainer = () => {
   const state = useProductState(resolvedProduct);
   const categoryState = useCategoryState();
 
+  useEffect(() => {
+    if (shouldUseApi && productQuery.isLoading) {
+      return;
+    }
+
+    addRecentlyViewed({
+      id: resolvedProduct.id,
+      title: resolvedProduct.title,
+      price: resolvedProduct.price,
+    });
+  }, [
+    productQuery.isLoading,
+    resolvedProduct.id,
+    resolvedProduct.price,
+    resolvedProduct.title,
+    shouldUseApi,
+  ]);
+
   return (
     <ShopShell
       isSidebarCollapsed={categoryState.isSidebarCollapsed}
@@ -115,6 +153,9 @@ export const ProductContainer = () => {
             if (isGuest) {
               setShowSignInToast(true);
               return;
+            }
+            if (shouldUseApi) {
+              addToCartMutation.mutate();
             }
             state.setShowToast(true);
           }}

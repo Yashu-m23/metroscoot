@@ -18,6 +18,8 @@ const titleCase = (value: string) => {
     .join(' ');
 };
 
+const slugify = (value: string) => value.toLowerCase().replace(/\s+/g, '-');
+
 export const CategoryContainer = () => {
   const { slug = 'electronics' } = useParams();
   const [searchParams] = useSearchParams();
@@ -163,6 +165,15 @@ export const CategoryContainer = () => {
           favoriteIds={state.favoriteIds}
           onToggleFavorite={state.toggleFavorite}
           onProductClick={id => navigate(`/product/${id}`)}
+          onSubcategoryClick={item => {
+            const nextParams = new URLSearchParams();
+            nextParams.set('sub', slugify(item.title));
+            if (isGuest) {
+              nextParams.set('guest', '1');
+            }
+            const queryString = nextParams.toString();
+            navigate(`/category/${slug}${queryString ? `?${queryString}` : ''}`);
+          }}
           totalCount={productsQuery.data?.total ?? 0}
           skip={skip}
           limit={limit}
