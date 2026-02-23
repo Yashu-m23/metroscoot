@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 
-export const useHomeState = () => {
+export const useHomeState = (isGuest = false) => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState('Electronics');
   const [promoIndex, setPromoIndex] = useState(0);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
 
   const toggleFavorite = (id: string) => {
+    if (isGuest) return;
     setFavorites(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
@@ -22,10 +23,13 @@ export const useHomeState = () => {
     setPromoIndex(prev => (prev - 1 + count) % count);
   };
 
-  const favoriteIds = useMemo(
-    () => new Set(Object.keys(favorites).filter(id => favorites[id])),
-    [favorites]
-  );
+  const favoriteIds = useMemo(() => {
+    if (isGuest) {
+      return new Set<string>();
+    }
+
+    return new Set(Object.keys(favorites).filter(id => favorites[id]));
+  }, [favorites, isGuest]);
 
   return {
     isSidebarCollapsed,

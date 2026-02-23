@@ -2,3 +2,16 @@
 
 /* Import Design System Tokens (includes @theme registrations) */
 @import './design-system/tokens/index.css';
+
+@keyframes toast-progress {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.animate-toast-progress {
+  animation: toast-progress 6s linear forwards;
+}

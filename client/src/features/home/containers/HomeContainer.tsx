@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { HomeView } from '../components';
 import { useHomeState } from '../hooks';
 import {
@@ -13,7 +14,9 @@ import {
  * Container component for Home
  */
 export const HomeContainer = () => {
-  const state = useHomeState();
+  const [searchParams] = useSearchParams();
+  const isGuest = searchParams.get('guest') === '1';
+  const state = useHomeState(isGuest);
 
   return (
     <HomeView

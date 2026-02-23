@@ -5,10 +5,11 @@ import boxOutlineUrl from '@/assets/icons/box-outline.svg';
 
 interface ProductActionsProps {
   onAddToCart: () => void;
+  onBuyNow: () => void;
   stockStatus: 'in' | 'out' | 'low';
 }
 
-export const ProductActions = ({ onAddToCart, stockStatus }: ProductActionsProps) => {
+export const ProductActions = ({ onAddToCart, onBuyNow, stockStatus }: ProductActionsProps) => {
   const isInStock = stockStatus === 'in';
   const isLowStock = stockStatus === 'low';
 
@@ -27,9 +28,7 @@ export const ProductActions = ({ onAddToCart, stockStatus }: ProductActionsProps
           {isInStock ? (
             <button
               type="button"
-              onClick={() => {
-                // placeholder
-              }}
+              onClick={onBuyNow}
               className="flex h-[56px] w-full items-center justify-center gap-3 rounded-[8px] bg-[#16A34A] text-sm font-semibold text-white"
             >
               <img src={boltIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />

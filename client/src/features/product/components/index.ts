@@ -1,6 +1,7 @@
 export { ProductView } from './ProductView';
 export { ProductStockBar } from './ProductStockBar';
 export { AddToCartToast } from './AddToCartToast';
+export { SignInPromptToast } from './SignInPromptToast';
 export { ProductGallery } from './ProductGallery';
 export { ProductInfo } from './ProductInfo';
 export { VariantSelector } from './VariantSelector';

@@ -17,4 +17,18 @@ test.describe('Product Detail Page', () => {
     await pdp.gotoInStock();
     await pdp.shouldShowInStock();
   });
+
+  test('guest add to cart prompts sign in', async ({ page }) => {
+    const pdp = new ProductPage(page);
+    await pdp.gotoGuestInStock();
+    await pdp.openGuestAddToCartPrompt();
+    await pdp.shouldShowSignInPrompt();
+  });
+
+  test('guest buy now prompts sign in', async ({ page }) => {
+    const pdp = new ProductPage(page);
+    await pdp.gotoGuestInStock();
+    await pdp.openGuestBuyNowPrompt();
+    await pdp.shouldShowSignInPrompt();
+  });
 });

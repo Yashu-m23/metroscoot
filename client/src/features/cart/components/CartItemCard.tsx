@@ -14,6 +14,7 @@ interface CartItemCardProps {
   quantity: number;
   onIncrement: () => void;
   onDecrement: () => void;
+  onRemove: () => void;
 }
 
 export const CartItemCard = ({
@@ -29,6 +30,7 @@ export const CartItemCard = ({
   quantity,
   onIncrement,
   onDecrement,
+  onRemove,
 }: CartItemCardProps) => {
   return (
     <div className="flex gap-5 rounded-[12px] border border-border bg-white p-5">
@@ -56,9 +58,11 @@ export const CartItemCard = ({
           </div>
           <button
             type="button"
+            onClick={onRemove}
             className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white"
+            aria-label="Remove item"
           >
-            <img src={closeIconUrl} alt="Remove" className="h-4 w-4" />
+            <img src={closeIconUrl} alt="" aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
         <div className="flex items-end justify-between">

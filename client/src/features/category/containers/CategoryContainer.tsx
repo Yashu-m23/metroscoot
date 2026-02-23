@@ -20,7 +20,8 @@ export const CategoryContainer = () => {
   const { slug = 'electronics' } = useParams();
   const [searchParams] = useSearchParams();
   const subCategory = searchParams.get('sub');
-  const state = useCategoryState();
+  const isGuest = searchParams.get('guest') === '1';
+  const state = useCategoryState(isGuest);
 
   const data = useMemo(() => {
     return {

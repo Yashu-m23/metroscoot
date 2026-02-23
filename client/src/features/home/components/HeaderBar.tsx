@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import avatarUrl from '@/assets/icons/avatar.svg';
 import heartIconUrl from '@/assets/icons/heart.svg';
 import cartIconUrl from '@/assets/icons/cart.svg';
@@ -8,6 +8,8 @@ import { SearchDropdown } from './SearchDropdown';
 
 export const HeaderBar = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isGuest = searchParams.get('guest') === '1';
   const [searchValue, setSearchValue] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -48,23 +50,27 @@ export const HeaderBar = () => {
           }}
         >
           <img src={heartIconUrl} alt="" aria-hidden="true" className="h-5 w-5" />
-          <span className="absolute -right-3 -top-3">
-            {/* TODO: Replace hardcoded counts with dynamic values once API is wired. */}
-            <Badge value={1} className="bg-red-500" />
-          </span>
+          {isGuest ? null : (
+            <span className="absolute -right-3 -top-3">
+              {/* TODO: Replace hardcoded counts with dynamic values once API is wired. */}
+              <Badge value={1} className="bg-red-500" />
+            </span>
+          )}
         </button>
         <button
           type="button"
           className="relative cursor-pointer"
           aria-label="Cart"
           onClick={() => {
-            navigate('/cart');
+            navigate(isGuest ? '/guest-cart' : '/cart');
           }}
         >
           <img src={cartIconUrl} alt="" aria-hidden="true" className="h-5 w-5" />
-          <span className="absolute -right-3 -top-3">
-            <Badge value={1} className="bg-primary" />
-          </span>
+          {isGuest ? null : (
+            <span className="absolute -right-3 -top-3">
+              <Badge value={1} className="bg-primary" />
+            </span>
+          )}
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 export { DemoPage } from './Demo';
 export { Showcase } from './Showcase';
 export { Home } from './Home';
+export { GuestHome } from './GuestHome';
 export { SignUp } from './SignUp';
 export { SignUpSuccess } from './SignUpSuccess';
 export { SignIn } from './SignIn';
@@ -9,3 +10,4 @@ export { Category } from './Category';
 export { Product } from './Product';
 export { Compare } from './Compare';
 export { Cart } from './Cart';
+export { GuestCart } from './GuestCart';
