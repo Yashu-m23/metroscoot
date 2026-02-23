@@ -210,6 +210,18 @@ export const ProductContainer = () => {
             }
             // placeholder
           }}
+          onAddToCompare={() => {
+            if (isGuest) {
+              setShowSignInToast(true);
+              return;
+            }
+            const subParam = productQuery.data?.subcategory_name
+              ? productQuery.data.subcategory_name.toLowerCase().replace(/\s+/g, '-')
+              : resolvedProduct.title.toLowerCase().includes('laptop')
+                ? 'laptops'
+                : 'products';
+            navigate(`/compare?sub=${subParam}`);
+          }}
           onCloseToast={() => state.setShowToast(false)}
           onCloseSignInToast={() => setShowSignInToast(false)}
           onSignIn={() => navigate('/signin')}

@@ -36,6 +36,7 @@ interface ProductViewProps {
   onSelectColor: (id: string) => void;
   onAddToCart: () => void;
   onBuyNow: () => void;
+  onAddToCompare?: () => void;
   onCloseToast: () => void;
   onCloseSignInToast: () => void;
   onSignIn: () => void;
@@ -65,6 +66,7 @@ export const ProductView = ({
   onSelectColor,
   onAddToCart,
   onBuyNow,
+  onAddToCompare,
   onCloseToast,
   onCloseSignInToast,
   onSignIn,
@@ -111,6 +113,7 @@ export const ProductView = ({
             <ProductActions
               onAddToCart={onAddToCart}
               onBuyNow={onBuyNow}
+              onAddToCompare={onAddToCompare}
               stockStatus={stockStatus}
             />
             {stockStatus === 'in' ? <ProductBenefits /> : null}

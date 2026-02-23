@@ -8,3 +8,4 @@ export { CategoryPage } from './CategoryPageModel';
 export { ProductPage } from './ProductPageModel';
 export { ComparePage } from './ComparePageModel';
 export { CartPage } from './CartPageModel';
+export { WishlistPage } from './WishlistPageModel';

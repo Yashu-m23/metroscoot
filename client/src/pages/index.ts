@@ -13,3 +13,4 @@ export { Cart } from './Cart';
 export { GuestCart } from './GuestCart';
 export { SearchResults } from './SearchResults';
 export { AllProducts } from './AllProducts';
+export { Wishlist } from './Wishlist';

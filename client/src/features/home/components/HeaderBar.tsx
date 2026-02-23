@@ -8,6 +8,7 @@ import { SearchDropdown } from './SearchDropdown';
 import { getAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useCartQuery } from '@/features/cart/hooks';
+import { useWishlistQuery } from '@/features/wishlist/hooks';
 import { getRecentSearches } from '@/utils/recentSearches';
 
 export const HeaderBar = () => {
@@ -19,10 +20,12 @@ export const HeaderBar = () => {
   const isLoggedIn = Boolean(getAuthToken());
   const recentSearches = getRecentSearches();
   const cartQuery = useCartQuery(!isGuest && isLoggedIn);
+  const wishlistQuery = useWishlistQuery(!isGuest && isLoggedIn);
   const cartCount = useMemo(() => {
     if (!cartQuery.data) return 0;
     return cartQuery.data.reduce((sum, item) => sum + item.quantity, 0);
   }, [cartQuery.data]);
+  const wishlistCount = useMemo(() => wishlistQuery.data?.length ?? 0, [wishlistQuery.data]);
   const userInitial = useMemo(() => {
     const name = getUserName();
     if (!name) return '';
@@ -94,14 +97,17 @@ export const HeaderBar = () => {
           className="relative cursor-pointer"
           aria-label="Wishlist"
           onClick={() => {
-            // placeholder
+            if (isGuest) {
+              navigate('/wishlist?guest=1');
+            } else {
+              navigate('/wishlist');
+            }
           }}
         >
           <img src={heartIconUrl} alt="" aria-hidden="true" className="h-5 w-5" />
-          {isGuest ? null : (
+          {isGuest || wishlistCount === 0 ? null : (
             <span className="absolute -right-3 -top-3">
-              {/* TODO: Replace hardcoded counts with dynamic values once API is wired. */}
-              <Badge value={1} className="bg-red-500" />
+              <Badge value={wishlistCount} className="bg-red-500" />
             </span>
           )}
         </button>
