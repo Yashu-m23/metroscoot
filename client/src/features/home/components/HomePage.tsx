@@ -117,11 +117,7 @@ export const HomePage = ({
           </div>
 
           <div className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
-            <button
-              type="button"
-              className="transition hover:text-slate-900"
-              onClick={onStartRide}
-            >
+            <button type="button" className="transition hover:text-slate-900" onClick={onStartRide}>
               Explore
             </button>
             <button
@@ -130,9 +126,7 @@ export const HomePage = ({
               onClick={onGoToRide}
             >
               <span>My Ride</span>
-              {hasActiveRide ? (
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              ) : null}
+              {hasActiveRide ? <span className="h-2 w-2 rounded-full bg-emerald-500" /> : null}
             </button>
           </div>
 
@@ -190,9 +184,7 @@ export const HomePage = ({
 
       <main>
         <HomeHeroMap stations={stations} isLoading={isStationsLoading} />
-        {isStationsError ? (
-          <div className="hidden" aria-hidden="true" />
-        ) : null}
+        {isStationsError ? <div className="hidden" aria-hidden="true" /> : null}
         {showStationError ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl">

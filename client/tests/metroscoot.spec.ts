@@ -37,11 +37,19 @@ test.beforeEach(async ({ page }) => {
   });
 
   await page.route('**/stations', route => {
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockStations) });
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(mockStations),
+    });
   });
 
   await page.route('**/stations/1/scooters**', route => {
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockScooters) });
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(mockScooters),
+    });
   });
 
   await page.route('**/rides/current', route => {
@@ -51,7 +59,11 @@ test.beforeEach(async ({ page }) => {
 
   await page.route('**/rides/unlock', route => {
     rideActive = true;
-    route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ride: activeRide.ride }) });
+    route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ ride: activeRide.ride }),
+    });
   });
 
   await page.route('**/rides/99/pause', route => route.fulfill({ status: 200, body: '{}' }));
@@ -62,7 +74,11 @@ test.beforeEach(async ({ page }) => {
   });
 
   await page.route('**/rides/receipts', route => {
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ rides: [activeRide.ride], total: 1 }) });
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ rides: [activeRide.ride], total: 1 }),
+    });
   });
   await page.route('**/rides/summary', route => {
     route.fulfill({
@@ -80,7 +96,9 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
 
   await expect(page).toHaveURL(/\/explore/);
 
-  await page.getByTestId('station-select').selectOption('1');
+  const stationSelect = page.getByTestId('station-select').getByRole('button');
+  await stationSelect.click();
+  await page.getByRole('menuitem', { name: 'Metro Hub A' }).click();
   await page.getByTestId('scooter-row').first().click();
   await page.getByTestId('unlock-btn').click();
 
@@ -91,5 +109,5 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
   await page.getByTestId('end-btn').click();
 
   await expect(page).toHaveURL(/\/receipts/);
-  await expect(page.getByText('Receipts')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Receipts' })).toBeVisible();
 });

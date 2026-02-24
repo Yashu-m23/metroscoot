@@ -30,3 +30,6 @@ backend/metroscoot.db
 
 __pycache__/
 *.pyc
+
+package-lock.json
+client/playwright-report/

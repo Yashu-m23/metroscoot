@@ -33,7 +33,9 @@ export const MyRidePage = ({ ride, onPause, onResume, onEnd }: MyRidePageProps) 
             <span className="text-sm text-slate-500">Ride ID: {ride.id}</span>
           </div>
           <div className="text-lg font-semibold">Scooter: {ride.scooter_id}</div>
-          <div className="text-sm text-slate-500">Current cost: ₹ {ride.current_cost ?? ride.total_cost}</div>
+          <div className="text-sm text-slate-500">
+            Current cost: ₹ {ride.current_cost ?? ride.total_cost}
+          </div>
 
           <div className="mt-4 flex flex-wrap gap-3">
             <button
