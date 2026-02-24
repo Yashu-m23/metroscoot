@@ -62,6 +62,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 
     // Set data-theme attribute for CSS
     root.setAttribute('data-theme', actualTheme);
+    root.classList.toggle('dark', actualTheme === 'dark');
 
     // Update color-scheme for native browser elements
     root.style.colorScheme = actualTheme;

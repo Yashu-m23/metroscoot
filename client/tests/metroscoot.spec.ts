@@ -96,7 +96,9 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
 
   await expect(page).toHaveURL(/\/explore/);
 
-  await page.getByTestId('station-select').selectOption('1');
+  const stationSelect = page.getByTestId('station-select').getByRole('button');
+  await stationSelect.click();
+  await page.getByRole('menuitem', { name: 'Metro Hub A' }).click();
   await page.getByTestId('scooter-row').first().click();
   await page.getByTestId('unlock-btn').click();
 
@@ -107,5 +109,5 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
   await page.getByTestId('end-btn').click();
 
   await expect(page).toHaveURL(/\/receipts/);
-  await expect(page.getByText('Receipts')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Receipts' })).toBeVisible();
 });
