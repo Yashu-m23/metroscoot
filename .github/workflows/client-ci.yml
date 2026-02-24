@@ -2,9 +2,8 @@ name: client-ci
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches:
+      - Assignment-2
 
 jobs:
   client:
@@ -15,29 +14,20 @@ jobs:
         working-directory: client
     steps:
       - uses: actions/checkout@v4
-
-      - name: Clean pnpm setup cache
-        run: rm -rf /home/gha/setup-pnpm
-
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: "9"
-
+          version: '9'
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "pnpm"
+          node-version: '20'
+          cache: pnpm
           cache-dependency-path: client/pnpm-lock.yaml
-
       - name: Install deps
         run: pnpm install --frozen-lockfile
-
       - name: Prettier check
         run: pnpm run format:check
-
       - name: Lint
         run: pnpm run lint
-
       - name: Build
         run: pnpm run build
