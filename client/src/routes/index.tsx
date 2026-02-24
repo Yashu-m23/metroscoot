@@ -1,21 +1,14 @@
 import { createHashRouter } from 'react-router-dom';
 import {
-  Showcase,
   DemoPage,
   Home,
+  Explore,
+  MyRide,
+  Receipts,
   SignUp,
   SignUpSuccess,
   SignIn,
   SignInSuccess,
-  Category,
-  Product,
-  Compare,
-  Cart,
-  GuestHome,
-  GuestCart,
-  SearchResults,
-  AllProducts,
-  Wishlist,
 } from '@/pages';
 
 export const router = createHashRouter([
@@ -24,12 +17,16 @@ export const router = createHashRouter([
     element: <Home />,
   },
   {
-    path: '/guest',
-    element: <GuestHome />,
+    path: '/explore',
+    element: <Explore />,
   },
   {
-    path: '/showcase',
-    element: <Showcase />,
+    path: '/my-ride',
+    element: <MyRide />,
+  },
+  {
+    path: '/receipts',
+    element: <Receipts />,
   },
   {
     path: '/demo',
@@ -50,37 +47,5 @@ export const router = createHashRouter([
   {
     path: '/signin-success',
     element: <SignInSuccess />,
-  },
-  {
-    path: '/category/:slug',
-    element: <Category />,
-  },
-  {
-    path: '/product/:id',
-    element: <Product />,
-  },
-  {
-    path: '/compare',
-    element: <Compare />,
-  },
-  {
-    path: '/cart',
-    element: <Cart />,
-  },
-  {
-    path: '/guest-cart',
-    element: <GuestCart />,
-  },
-  {
-    path: '/search',
-    element: <SearchResults />,
-  },
-  {
-    path: '/products',
-    element: <AllProducts />,
-  },
-  {
-    path: '/wishlist',
-    element: <Wishlist />,
   },
 ]);
