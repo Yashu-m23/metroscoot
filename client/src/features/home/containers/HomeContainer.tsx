@@ -17,6 +17,7 @@ export const HomeContainer = () => {
   const navigate = useNavigate();
   const [selectedStationId, setSelectedStationId] = useState<string | number | null>(null);
   const [showStationError, setShowStationError] = useState(false);
+  const [showGuestDialog, setShowGuestDialog] = useState(false);
   const { ride, isLoading: isRideLoading, isGuest } = useCurrentRide();
   const token = getAuthToken();
 
@@ -70,14 +71,34 @@ export const HomeContainer = () => {
       isGuest={!token || isGuest}
       isRideLoading={isRideLoading}
       ride={ride}
-      onStartRide={() => navigate('/explore')}
-      onGoToRide={() => navigate('/my-ride')}
-      onGoToProfile={() => navigate('/profile')}
+      onStartRide={() => {
+        if (!token || isGuest) {
+          setShowGuestDialog(true);
+          return;
+        }
+        navigate('/explore');
+      }}
+      onGoToRide={() => {
+        if (!token || isGuest) {
+          setShowGuestDialog(true);
+          return;
+        }
+        navigate('/my-ride');
+      }}
+      onGoToProfile={() => {
+        if (!token || isGuest) {
+          navigate('/signup');
+          return;
+        }
+        navigate('/profile');
+      }}
       onGoToReceipts={() => navigate('/receipts')}
       onLogout={() => {
         clearAuthToken();
         navigate('/');
       }}
+      showGuestDialog={showGuestDialog}
+      onCloseGuestDialog={() => setShowGuestDialog(false)}
       isStationsLoading={stationsQuery.isLoading}
       isStationsError={stationsQuery.isError}
       onRetryStations={handleRetryStations}

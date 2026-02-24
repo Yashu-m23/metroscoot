@@ -6,16 +6,8 @@ import { SignUpForm } from '../components/SignUpForm';
  * Manages form state and validation logic
  */
 export const SignUpContainer = () => {
-  const {
-    values,
-    isValid,
-    confirmPasswordError,
-    serverError,
-    isSubmitting,
-    handleChange,
-    markConfirmPasswordTouched,
-    handleSubmit,
-  } = useSignUpForm();
+  const { values, isValid, serverError, isSubmitting, handleChange, handleSubmit } =
+    useSignUpForm();
 
   return (
     <SignUpForm
@@ -23,8 +15,6 @@ export const SignUpContainer = () => {
       onChange={handleChange}
       onSubmit={handleSubmit}
       isValid={isValid}
-      confirmPasswordError={confirmPasswordError}
-      onConfirmPasswordTouched={markConfirmPasswordTouched}
       serverError={serverError}
       isSubmitting={isSubmitting}
     />

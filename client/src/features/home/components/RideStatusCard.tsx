@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Badge } from '@/design-system/ui/badge';
+import { Button } from '@/design-system/ui/button';
+import { Card, CardContent } from '@/design-system/ui/card';
 import type { CurrentRide } from '../hooks/useCurrentRide';
 
 interface RideStatusCardProps {
@@ -50,57 +53,67 @@ export const RideStatusCard = ({
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-3xl rounded-3xl bg-white/80 px-6 py-6 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-full rounded-full bg-slate-100" />
-          <div className="h-12 w-full rounded-full bg-slate-100" />
-        </div>
-      </div>
+      <Card className="mx-auto w-full max-w-3xl rounded-3xl border-none bg-card/80 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+        <CardContent className="px-6 py-6">
+          <div className="flex flex-col items-center gap-4">
+            <div className="h-12 w-full rounded-full bg-muted" />
+            <div className="h-12 w-full rounded-full bg-muted" />
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
   if (ride && !isGuest) {
     return (
-      <div className="mx-auto w-full max-w-3xl rounded-3xl bg-white px-6 py-6 shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
-            <div className="flex w-full flex-col gap-3 md:flex-row">
-              <div className="flex flex-1 items-center justify-center rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-sm">
-                ACTIVE
-              </div>
-              <div className="flex flex-1 items-center justify-center rounded-full bg-slate-100 px-6 py-3 text-sm font-medium text-slate-800">
-                {formatDuration(elapsedSeconds)}
-              </div>
-              <div className="flex flex-1 items-center justify-center rounded-full bg-slate-100 px-6 py-3 text-base font-semibold text-slate-900">
-                {formatMoney(cost)}
+      <Card className="mx-auto w-full max-w-3xl rounded-3xl border-none bg-card shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+        <CardContent className="px-6 py-6">
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
+              <div className="flex w-full flex-col gap-3 md:flex-row">
+                <Badge className="flex flex-1 justify-center rounded-full px-6 py-3 text-sm font-semibold">
+                  ACTIVE
+                </Badge>
+                <Badge
+                  variant="secondary"
+                  className="flex flex-1 justify-center rounded-full px-6 py-3 text-sm font-medium"
+                >
+                  {formatDuration(elapsedSeconds)}
+                </Badge>
+                <Badge
+                  variant="secondary"
+                  className="flex flex-1 justify-center rounded-full px-6 py-3 text-base font-semibold"
+                >
+                  {formatMoney(cost)}
+                </Badge>
               </div>
             </div>
+            <Button type="button" onClick={onGoToRide} className="w-full rounded-full">
+              Go to My Ride
+            </Button>
           </div>
-          <button
-            type="button"
-            onClick={onGoToRide}
-            className="w-full rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-600"
-          >
-            Go to My Ride
-          </button>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl rounded-3xl bg-white px-6 py-6 text-center shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-      <div className="flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={onStartRide}
-          className="w-full rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-600"
-        >
-          Start a Ride
-        </button>
-        <p className="text-sm text-slate-500">Select a station and unlock a scooter to begin.</p>
-      </div>
-    </div>
+    <Card className="mx-auto w-full max-w-3xl rounded-3xl border-none bg-card text-center shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+      <CardContent className="px-6 py-6">
+        <div className="flex flex-col items-center gap-3">
+          <Button
+            type="button"
+            onClick={onStartRide}
+            className="w-full rounded-full bg-foreground text-background hover:bg-foreground/90"
+          >
+            Start a Ride
+          </Button>
+          <p className="text-sm text-muted-foreground">
+            Select a station and unlock a scooter to begin.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
