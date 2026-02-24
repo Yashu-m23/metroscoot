@@ -88,10 +88,16 @@ export const HomeHeroMap = ({ stations, isLoading }: HomeHeroMapProps) => {
             const isFocused = focusedStationId === point.id;
             const isDimmed = focusedStationId && !isFocused;
             return (
-              <button
+              <div
                 key={point.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => setFocusedStationId(isFocused ? null : point.id)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    setFocusedStationId(isFocused ? null : point.id);
+                  }
+                }}
                 className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 text-sm font-medium text-slate-100 transition"
                 style={{ left: `${point.x}%`, top: `${point.y}%` }}
               >
@@ -109,7 +115,7 @@ export const HomeHeroMap = ({ stations, isLoading }: HomeHeroMapProps) => {
                 >
                   {point.name}
                 </span>
-              </button>
+              </div>
             );
           })}
 

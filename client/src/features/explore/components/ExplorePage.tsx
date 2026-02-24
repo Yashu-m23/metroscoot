@@ -1,4 +1,13 @@
 import { useMemo } from 'react';
+import { Badge } from '@/design-system/ui/badge';
+import { Button } from '@/design-system/ui/button';
+import { Card, CardContent } from '@/design-system/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/design-system/ui/dropdown-menu';
 import type { Scooter } from '../hooks/useStationScooters';
 import type { Station } from '../hooks/useStations';
 
@@ -35,55 +44,76 @@ export const ExplorePage = ({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-10">
+    <div className="min-h-screen bg-background px-6 py-10 text-foreground">
       <div className="mx-auto w-full max-w-6xl">
         <div className="flex flex-col gap-6 lg:flex-row">
-          <aside className="w-full max-w-md rounded-3xl bg-white p-6 shadow">
-            <h2 className="text-lg font-semibold text-slate-900">Explore Scooters</h2>
-            <p className="mt-2 text-sm text-slate-500">Select a station to see nearby scooters.</p>
-            <select
-              className="mt-4 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm"
-              value={selectedStationId ?? ''}
-              onChange={event => onSelectStation(Number(event.target.value))}
-              data-testid="station-select"
-            >
-              <option value="">Select station</option>
-              {stations.map(station => (
-                <option key={station.id} value={station.id}>
-                  {station.name}
-                </option>
-              ))}
-            </select>
-
-            <div className="mt-6 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-              {availableCount}/{scooters.length} available
-            </div>
-
-            {selectedScooter ? (
-              <div className="mt-6 rounded-2xl border border-slate-200 p-4">
-                <div className="text-sm text-slate-500">Scooter ID</div>
-                <div className="font-semibold text-slate-900" data-testid="scooter-id">
-                  {selectedScooter.id}
-                </div>
-                <div className="mt-3 text-sm text-slate-500">Battery</div>
-                <div className="font-medium text-slate-900">{selectedScooter.battery_percent}%</div>
-                <div className="mt-3 text-sm text-slate-500">Status</div>
-                <div className="font-medium text-slate-900">{selectedScooter.status}</div>
-
-                <button
-                  type="button"
-                  disabled={
-                    selectedScooter.status !== 'AVAILABLE' || selectedScooter.battery_percent < 20
-                  }
-                  onClick={() => onUnlock('1234')}
-                  className="mt-4 w-full rounded-full bg-emerald-500 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
-                  data-testid="unlock-btn"
-                >
-                  Unlock
-                </button>
+          <Card className="w-full max-w-md rounded-3xl border-border bg-card shadow">
+            <CardContent className="p-6">
+              <h2 className="text-lg font-semibold text-foreground">Explore Scooters</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Select a station to see nearby scooters.
+              </p>
+              <div className="mt-4" data-testid="station-select">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full rounded-xl border-border bg-background text-sm"
+                    >
+                      {selectedStationId
+                        ? (stations.find(station => station.id === selectedStationId)?.name ??
+                          'Select station')
+                        : 'Select station'}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-64">
+                    {stations.map(station => (
+                      <DropdownMenuItem
+                        key={station.id}
+                        onClick={() => onSelectStation(station.id)}
+                      >
+                        {station.name}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-            ) : null}
-          </aside>
+
+              <Badge variant="secondary" className="mt-6 rounded-2xl px-4 py-2 text-sm">
+                {availableCount}/{scooters.length} available
+              </Badge>
+
+              {selectedScooter ? (
+                <Card className="mt-6 rounded-2xl border-border">
+                  <CardContent className="p-4">
+                    <div className="text-sm text-muted-foreground">Scooter ID</div>
+                    <div className="font-semibold text-foreground" data-testid="scooter-id">
+                      {selectedScooter.id}
+                    </div>
+                    <div className="mt-3 text-sm text-muted-foreground">Battery</div>
+                    <div className="font-medium text-foreground">
+                      {selectedScooter.battery_percent}%
+                    </div>
+                    <div className="mt-3 text-sm text-muted-foreground">Status</div>
+                    <div className="font-medium text-foreground">{selectedScooter.status}</div>
+
+                    <Button
+                      type="button"
+                      disabled={
+                        selectedScooter.status !== 'AVAILABLE' ||
+                        selectedScooter.battery_percent < 20
+                      }
+                      onClick={() => onUnlock('1234')}
+                      className="mt-4 w-full rounded-full"
+                      data-testid="unlock-btn"
+                    >
+                      Unlock
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : null}
+            </CardContent>
+          </Card>
 
           <section className="flex-1 rounded-3xl bg-slate-900/95 p-6 text-slate-100 shadow">
             <div className="flex items-center justify-between">
@@ -96,11 +126,12 @@ export const ExplorePage = ({
 
             <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
               {scooters.map(scooter => (
-                <button
+                <Button
                   key={scooter.id}
                   type="button"
                   onClick={() => onSelectScooter(scooter)}
-                  className="flex items-center gap-3 rounded-xl bg-slate-800 px-3 py-2 text-left text-sm hover:bg-slate-700"
+                  variant="secondary"
+                  className="h-auto justify-start gap-3 rounded-xl bg-slate-800 px-3 py-2 text-left text-sm hover:bg-slate-700"
                   data-testid="scooter-row"
                 >
                   <span
@@ -110,7 +141,7 @@ export const ExplorePage = ({
                     <div className="font-medium">{scooter.id}</div>
                     <div className="text-xs text-slate-400">{scooter.battery_percent}%</div>
                   </div>
-                </button>
+                </Button>
               ))}
             </div>
           </section>

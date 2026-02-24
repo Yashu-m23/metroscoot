@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { getUserProfile, login } from '@/api-sdk';
-import type { LoginRequest, TokenResponse } from '@/api-sdk';
 import { setAuthToken } from '@/utils/authToken';
 import { setUserName } from '@/utils/userProfile';
 import { useNavigate } from 'react-router-dom';
@@ -15,43 +13,42 @@ const initialValues: SignInFormValues = {
 interface UseSignInFormResult {
   values: SignInFormValues;
   isValid: boolean;
-  emailError?: string;
   serverError?: string;
   isSubmitting: boolean;
   handleChange: (field: keyof SignInFormValues, value: string) => void;
-  markEmailTouched: () => void;
   handleSubmit: () => void;
 }
 
 export const useSignInForm = (): UseSignInFormResult => {
   const [values, setValues] = useState<SignInFormValues>(initialValues);
-  const [emailTouched, setEmailTouched] = useState(false);
   const [serverError, setServerError] = useState<string | undefined>(undefined);
   const navigate = useNavigate();
 
-  const mutation = useMutation<TokenResponse, Error, LoginRequest>({
+  const mutation = useMutation<{ access_token: string }, Error, SignInFormValues>({
     mutationFn: async requestData => {
-      const response = await login({ body: requestData });
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'}/auth/login`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: requestData.email.trim(),
+            password: requestData.password,
+          }),
+        }
+      );
 
-      if (!response.data) {
+      if (!response.ok) {
         throw new Error('Sign in failed');
       }
 
-      return response.data;
+      return response.json();
     },
-    onSuccess: async data => {
+    onSuccess: data => {
       setAuthToken(data.access_token);
       setServerError(undefined);
-      try {
-        const profileResponse = await getUserProfile();
-        const fullName = profileResponse.data?.full_name?.trim();
-        if (fullName) {
-          setUserName(fullName);
-        }
-      } catch {
-        // ignore profile errors for now
-      }
-      navigate('/signin-success');
+      setUserName(values.email.trim());
+      navigate('/');
     },
     onError: error => {
       const message = error.message || 'Invalid email or password';
@@ -61,27 +58,10 @@ export const useSignInForm = (): UseSignInFormResult => {
 
   const isValid = useMemo(() => {
     const hasEmail = values.email.trim().length > 0;
-    const passwordLengthOk = values.password.length >= 8;
-    const emailFormatOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim());
+    const hasPassword = values.password.trim().length > 0;
 
-    return hasEmail && passwordLengthOk && emailFormatOk;
+    return hasEmail && hasPassword;
   }, [values.email, values.password]);
-
-  const emailError = useMemo(() => {
-    if (!emailTouched) {
-      return undefined;
-    }
-
-    if (values.email.trim().length === 0) {
-      return undefined;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-      return 'Please enter a valid email address';
-    }
-
-    return undefined;
-  }, [emailTouched, values.email]);
 
   const handleChange = (field: keyof SignInFormValues, value: string) => {
     setValues(prev => ({ ...prev, [field]: value }));
@@ -90,26 +70,17 @@ export const useSignInForm = (): UseSignInFormResult => {
     }
   };
 
-  const markEmailTouched = () => {
-    setEmailTouched(true);
-  };
-
   const handleSubmit = () => {
     if (!isValid) return;
-    mutation.mutate({
-      email: values.email.trim(),
-      password: values.password,
-    });
+    mutation.mutate(values);
   };
 
   return {
     values,
     isValid,
-    emailError,
     serverError,
     isSubmitting: mutation.isPending,
     handleChange,
-    markEmailTouched,
     handleSubmit,
   };
 };

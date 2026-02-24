@@ -1,3 +1,7 @@
+import { Badge } from '@/design-system/ui/badge';
+import { Button } from '@/design-system/ui/button';
+import { Card, CardContent } from '@/design-system/ui/card';
+
 interface RideSummary {
   id: number;
   scooter_id: string;
@@ -16,55 +20,57 @@ interface MyRidePageProps {
 export const MyRidePage = ({ ride, onPause, onResume, onEnd }: MyRidePageProps) => {
   if (!ride) {
     return (
-      <div className="min-h-screen bg-slate-50 px-6 py-20 text-center">
+      <div className="min-h-screen bg-background px-6 py-20 text-center text-foreground">
         <h2 className="text-xl font-semibold">No Active Ride</h2>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-16">
-      <div className="mx-auto max-w-2xl rounded-3xl bg-white p-6 shadow">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <span className="rounded-full bg-emerald-500 px-4 py-2 text-xs font-semibold text-white">
-              {ride.status}
-            </span>
-            <span className="text-sm text-slate-500">Ride ID: {ride.id}</span>
-          </div>
-          <div className="text-lg font-semibold">Scooter: {ride.scooter_id}</div>
-          <div className="text-sm text-slate-500">
-            Current cost: ₹ {ride.current_cost ?? ride.total_cost}
-          </div>
+    <div className="min-h-screen bg-background px-6 py-16 text-foreground">
+      <Card className="mx-auto max-w-2xl rounded-3xl border-border bg-card shadow">
+        <CardContent className="p-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <Badge className="rounded-full px-4 py-2 text-xs font-semibold">{ride.status}</Badge>
+              <span className="text-sm text-muted-foreground">Ride ID: {ride.id}</span>
+            </div>
+            <div className="text-lg font-semibold">Scooter: {ride.scooter_id}</div>
+            <div className="text-sm text-muted-foreground">
+              Current cost: ₹ {ride.current_cost ?? ride.total_cost}
+            </div>
 
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={onPause}
-              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
-              data-testid="pause-btn"
-            >
-              Pause
-            </button>
-            <button
-              type="button"
-              onClick={onResume}
-              className="rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white"
-              data-testid="resume-btn"
-            >
-              Resume
-            </button>
-            <button
-              type="button"
-              onClick={onEnd}
-              className="rounded-full bg-red-500 px-4 py-2 text-sm font-semibold text-white"
-              data-testid="end-btn"
-            >
-              End Ride
-            </button>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Button
+                type="button"
+                onClick={onPause}
+                className="rounded-full"
+                data-testid="pause-btn"
+              >
+                Pause
+              </Button>
+              <Button
+                type="button"
+                onClick={onResume}
+                variant="secondary"
+                className="rounded-full"
+                data-testid="resume-btn"
+              >
+                Resume
+              </Button>
+              <Button
+                type="button"
+                onClick={onEnd}
+                variant="destructive"
+                className="rounded-full"
+                data-testid="end-btn"
+              >
+                End Ride
+              </Button>
+            </div>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };

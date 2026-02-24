@@ -1,13 +1,5 @@
-import userIconUrl from '@/assets/icons/user.svg';
-import emailIconUrl from '@/assets/icons/email.svg';
-import {
-  AuthCard,
-  AuthFooter,
-  Button,
-  FormField,
-  InputWithIcon,
-  PasswordField,
-} from '@/design-system';
+import { Lock, Mail, Phone, User } from 'lucide-react';
+import { AuthCard, AuthInput, AuthShell, AuthTabs } from '@/features/auth/components';
 import type { SignUpFormProps } from '../types';
 
 /**
@@ -18,86 +10,60 @@ export const SignUpForm = ({
   onChange,
   onSubmit,
   isValid,
-  confirmPasswordError,
-  onConfirmPasswordTouched,
   serverError,
   isSubmitting,
 }: SignUpFormProps) => {
   return (
-    <AuthCard title="ShopHub" subtitle="Create your account to get started.">
-      <form
-        className="space-y-5"
-        onSubmit={event => {
-          event.preventDefault();
-          onSubmit();
-        }}
-      >
-        <FormField label="Full Name" htmlFor="full-name">
-          <InputWithIcon
-            id="full-name"
-            name="fullName"
-            iconSrc={userIconUrl}
-            iconAlt=""
+    <AuthShell title="Welcome to MetroScoot" subtitle="Login or create an account to get started">
+      <AuthCard>
+        <AuthTabs active="signup" />
+        <form
+          className="mt-4 space-y-4"
+          onSubmit={event => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <AuthInput
+            label="Full Name"
             placeholder="John Doe"
             value={values.fullName}
-            onChange={event => onChange('fullName', event.target.value)}
+            icon={User}
+            onChange={value => onChange('fullName', value)}
           />
-        </FormField>
-
-        <FormField label="Email Address" htmlFor="email">
-          <InputWithIcon
-            id="email"
-            name="email"
-            type="email"
-            iconSrc={emailIconUrl}
-            iconAlt=""
-            placeholder="your.email@example.com"
+          <AuthInput
+            label="Email"
+            placeholder="your@email.com"
             value={values.email}
-            onChange={event => onChange('email', event.target.value)}
+            icon={Mail}
+            onChange={value => onChange('email', value)}
           />
-        </FormField>
-
-        <PasswordField
-          label="Password"
-          id="password"
-          name="password"
-          placeholder="At least 8 characters"
-          value={values.password}
-          onChange={event => onChange('password', event.target.value)}
-        />
-
-        <PasswordField
-          label="Confirm Password"
-          id="confirm-password"
-          name="confirmPassword"
-          placeholder="Re-enter your password"
-          value={values.confirmPassword}
-          onChange={event => onChange('confirmPassword', event.target.value)}
-          onBlur={onConfirmPasswordTouched}
-          onFocus={onConfirmPasswordTouched}
-          error={confirmPasswordError}
-        />
-
-        <div className="flex justify-center">
-          <Button
+          <AuthInput
+            label="Phone"
+            placeholder="+1 234 567 8900"
+            value={values.phone}
+            icon={Phone}
+            onChange={value => onChange('phone', value)}
+          />
+          <AuthInput
+            label="Password"
+            placeholder="********"
+            type="password"
+            value={values.password}
+            icon={Lock}
+            onChange={value => onChange('password', value)}
+          />
+          <button
             type="submit"
-            className="w-[424px] h-[56px] rounded-[8px] py-0"
-            size="lg"
             disabled={!isValid || isSubmitting}
+            className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300"
           >
             Create Account
-          </Button>
-        </div>
-        {serverError ? <p className="text-center text-sm text-error">{serverError}</p> : null}
-      </form>
-
-      <AuthFooter
-        className="mt-8"
-        signInHref="/#/signin"
-        termsHref="/terms"
-        privacyHref="/privacy"
-      />
-    </AuthCard>
+          </button>
+          {serverError ? <p className="text-center text-sm text-red-500">{serverError}</p> : null}
+        </form>
+      </AuthCard>
+    </AuthShell>
   );
 };
 
