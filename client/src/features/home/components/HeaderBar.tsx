@@ -9,6 +9,7 @@ import { getAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useCartQuery } from '@/features/cart/hooks';
 import { useWishlistQuery } from '@/features/wishlist/hooks';
+import { useWishlistStore } from '@/stores/wishlistStore';
 import { getRecentSearches } from '@/utils/recentSearches';
 
 export const HeaderBar = () => {
@@ -21,11 +22,15 @@ export const HeaderBar = () => {
   const recentSearches = getRecentSearches();
   const cartQuery = useCartQuery(!isGuest && isLoggedIn);
   const wishlistQuery = useWishlistQuery(!isGuest && isLoggedIn);
+  const localWishlistItems = useWishlistStore(state => state.items);
   const cartCount = useMemo(() => {
     if (!cartQuery.data) return 0;
     return cartQuery.data.reduce((sum, item) => sum + item.quantity, 0);
   }, [cartQuery.data]);
-  const wishlistCount = useMemo(() => wishlistQuery.data?.length ?? 0, [wishlistQuery.data]);
+  const wishlistCount = useMemo(
+    () => (wishlistQuery.data?.length ?? 0) + localWishlistItems.length,
+    [localWishlistItems.length, wishlistQuery.data]
+  );
   const userInitial = useMemo(() => {
     const name = getUserName();
     if (!name) return '';

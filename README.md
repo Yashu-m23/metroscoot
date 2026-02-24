@@ -1,6 +1,6 @@
-# Ecommerce Frontend Platform
+# MetroScoot Product Overview
 
-A modern ecommerce frontend built with React, TypeScript, and Vite. Provides product browsing, cart management, checkout, and user authentication features.
+MetroScoot is a metro-station-based EV scooter rental web app built with React, TypeScript, and Vite. Users select a station (hub), browse scooters near that station, unlock a scooter using a proximity “access key” (mock), and manage an ongoing ride. The product is frontend-first; backend APIs will be added later and can be mocked for now.
 
 ## Tech Stack
 

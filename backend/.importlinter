@@ -1,0 +1,8 @@
+[importlinter]
+root_package = app
+
+[importlinter:contract:root-deps]
+name = root-deps
+type = forbidden
+source_modules = app
+forbidden_modules =
