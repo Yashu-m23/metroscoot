@@ -47,7 +47,9 @@ export const HomeContainer = () => {
     if (!trimmed) return;
 
     try {
-      const response = await fetch(`${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`);
+      const response = await fetch(
+        `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
+      );
       if (!response.ok) {
         window.alert('Scooter not found.');
         return;

@@ -47,11 +47,7 @@ export const HomeHeroMap = ({ stations, isLoading }: HomeHeroMapProps) => {
           className="relative h-full w-full max-w-6xl transition-transform duration-700 ease-out"
           style={{ transform: mapTransform }}
         >
-          <svg
-            viewBox="0 0 960 520"
-            className="absolute inset-0 h-full w-full"
-            fill="none"
-          >
+          <svg viewBox="0 0 960 520" className="absolute inset-0 h-full w-full" fill="none">
             {roadPaths.map(path => (
               <path
                 key={path}
@@ -95,9 +91,7 @@ export const HomeHeroMap = ({ stations, isLoading }: HomeHeroMapProps) => {
               <button
                 key={point.id}
                 type="button"
-                onClick={() =>
-                  setFocusedStationId(isFocused ? null : point.id)
-                }
+                onClick={() => setFocusedStationId(isFocused ? null : point.id)}
                 className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 text-sm font-medium text-slate-100 transition"
                 style={{ left: `${point.x}%`, top: `${point.y}%` }}
               >
@@ -110,7 +104,9 @@ export const HomeHeroMap = ({ stations, isLoading }: HomeHeroMapProps) => {
                 >
                   📍
                 </span>
-                <span className={`transition ${isDimmed ? 'opacity-40' : 'opacity-100'} ${isFocused ? 'text-emerald-200' : 'text-slate-200'}`}>
+                <span
+                  className={`transition ${isDimmed ? 'opacity-40' : 'opacity-100'} ${isFocused ? 'text-emerald-200' : 'text-slate-200'}`}
+                >
                   {point.name}
                 </span>
               </button>

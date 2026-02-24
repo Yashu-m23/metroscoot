@@ -17,7 +17,13 @@ const formatDuration = (seconds: number) => {
 
 const formatMoney = (value: number) => `₹ ${value.toFixed(2)}`;
 
-export const RideStatusCard = ({ ride, isLoading, isGuest, onStartRide, onGoToRide }: RideStatusCardProps) => {
+export const RideStatusCard = ({
+  ride,
+  isLoading,
+  isGuest,
+  onStartRide,
+  onGoToRide,
+}: RideStatusCardProps) => {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
@@ -92,9 +98,7 @@ export const RideStatusCard = ({ ride, isLoading, isGuest, onStartRide, onGoToRi
         >
           Start a Ride
         </button>
-        <p className="text-sm text-slate-500">
-          Select a station and unlock a scooter to begin.
-        </p>
+        <p className="text-sm text-slate-500">Select a station and unlock a scooter to begin.</p>
       </div>
     </div>
   );

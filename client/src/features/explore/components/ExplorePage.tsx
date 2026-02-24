@@ -103,7 +103,9 @@ export const ExplorePage = ({
                   className="flex items-center gap-3 rounded-xl bg-slate-800 px-3 py-2 text-left text-sm hover:bg-slate-700"
                   data-testid="scooter-row"
                 >
-                  <span className={`h-3 w-3 rounded-full ${getBatteryColor(scooter.battery_percent)}`} />
+                  <span
+                    className={`h-3 w-3 rounded-full ${getBatteryColor(scooter.battery_percent)}`}
+                  />
                   <div>
                     <div className="font-medium">{scooter.id}</div>
                     <div className="text-xs text-slate-400">{scooter.battery_percent}%</div>

@@ -37,11 +37,19 @@ test.beforeEach(async ({ page }) => {
   });
 
   await page.route('**/stations', route => {
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockStations) });
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(mockStations),
+    });
   });
 
   await page.route('**/stations/1/scooters**', route => {
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockScooters) });
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(mockScooters),
+    });
   });
 
   await page.route('**/rides/current', route => {
@@ -51,7 +59,11 @@ test.beforeEach(async ({ page }) => {
 
   await page.route('**/rides/unlock', route => {
     rideActive = true;
-    route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ride: activeRide.ride }) });
+    route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ ride: activeRide.ride }),
+    });
   });
 
   await page.route('**/rides/99/pause', route => route.fulfill({ status: 200, body: '{}' }));
@@ -62,7 +74,11 @@ test.beforeEach(async ({ page }) => {
   });
 
   await page.route('**/rides/receipts', route => {
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ rides: [activeRide.ride], total: 1 }) });
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ rides: [activeRide.ride], total: 1 }),
+    });
   });
   await page.route('**/rides/summary', route => {
     route.fulfill({
