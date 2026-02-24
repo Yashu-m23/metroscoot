@@ -26,3 +26,4 @@ dist-ssr
 # Python
 .venv/
 backend/.venv/
+backend/metroscoot.db
