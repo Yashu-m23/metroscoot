@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Lock, Unlock } from 'lucide-react';
 import { AppFooter, AppHeader } from '@/layouts';
 import { Badge } from '@/design-system/ui/badge';
 import { Button } from '@/design-system/ui/button';
@@ -47,6 +48,8 @@ interface ReceiptsPageProps {
   isError: boolean;
   isUnauthorized: boolean;
   onRetry: () => void;
+  highlightRideId?: number;
+  onClearHighlight: () => void;
 }
 
 export const ReceiptsPage = ({
@@ -74,6 +77,8 @@ export const ReceiptsPage = ({
   isError,
   isUnauthorized,
   onRetry,
+  highlightRideId,
+  onClearHighlight,
 }: ReceiptsPageProps) => {
   const [selectedRide, setSelectedRide] = useState<ReceiptRide | null>(null);
 
@@ -86,6 +91,11 @@ export const ReceiptsPage = ({
     stations.forEach(station => map.set(station.id, station.name));
     return map;
   }, [stations]);
+
+  const highlightedRide = highlightRideId
+    ? (rides.find(item => item.id === highlightRideId) ?? null)
+    : null;
+  const modalRide = selectedRide ?? highlightedRide;
 
   if (isUnauthorized) {
     return (
@@ -203,7 +213,9 @@ export const ReceiptsPage = ({
                           }
                         }}
                         className={`rounded-2xl border border-border px-4 py-4 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-muted/50 ${
-                          selectedRide?.id === ride.id ? 'ring-1 ring-ring' : ''
+                          selectedRide?.id === ride.id || highlightedRide?.id === ride.id
+                            ? 'ring-1 ring-ring bg-muted/30'
+                            : ''
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -265,10 +277,15 @@ export const ReceiptsPage = ({
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Status</span>
                   <Badge
-                    className={
+                    className={`flex items-center gap-1 ${
                       depositBlocked ? 'bg-muted text-foreground' : 'bg-primary/10 text-primary'
-                    }
+                    }`}
                   >
+                    {depositBlocked ? (
+                      <Lock className="h-3.5 w-3.5" />
+                    ) : (
+                      <Unlock className="h-3.5 w-3.5" />
+                    )}
                     {depositBlocked ? 'Blocked' : 'Released'}
                   </Badge>
                 </div>
@@ -309,46 +326,54 @@ export const ReceiptsPage = ({
 
       <AppFooter />
 
-      <Dialog open={Boolean(selectedRide)} onOpenChange={() => setSelectedRide(null)}>
+      <Dialog
+        open={Boolean(modalRide)}
+        onOpenChange={open => {
+          if (!open) {
+            setSelectedRide(null);
+            if (highlightRideId) {
+              onClearHighlight();
+            }
+          }
+        }}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>
-              Receipt — RIDE-{String(selectedRide?.id ?? '').padStart(3, '0')}
-            </DialogTitle>
+            <DialogTitle>Receipt — RIDE-{String(modalRide?.id ?? '').padStart(3, '0')}</DialogTitle>
           </DialogHeader>
-          {selectedRide ? (
+          {modalRide ? (
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Scooter ID</span>
-                <span className="font-medium">{selectedRide.scooter_id}</span>
+                <span className="font-medium">{modalRide.scooter_id}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Station</span>
                 <span className="font-medium">
-                  {stationLookup.get(selectedRide.station_id) ?? `STN${selectedRide.station_id}`}
+                  {stationLookup.get(modalRide.station_id) ?? `STN${modalRide.station_id}`}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Started at</span>
-                <span className="font-medium">{formatDateTime(selectedRide.started_at)}</span>
+                <span className="font-medium">{formatDateTime(modalRide.started_at)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Ended at</span>
-                <span className="font-medium">{formatDateTime(selectedRide.ended_at)}</span>
+                <span className="font-medium">{formatDateTime(modalRide.ended_at)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Duration</span>
                 <span className="font-medium">
-                  {formatDuration(selectedRide.total_duration_seconds)}
+                  {formatDuration(modalRide.total_duration_seconds)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Distance</span>
-                <span className="font-medium">{formatKm(selectedRide.total_distance_meters)}</span>
+                <span className="font-medium">{formatKm(modalRide.total_distance_meters)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Total cost</span>
-                <span className="font-semibold">{formatCurrencyINR(selectedRide.total_cost)}</span>
+                <span className="font-semibold">{formatCurrencyINR(modalRide.total_cost)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Deposit</span>
