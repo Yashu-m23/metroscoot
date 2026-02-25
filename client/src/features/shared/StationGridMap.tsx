@@ -50,11 +50,7 @@ export const StationGridMap = ({
                 dot.isActiveRide ? 'h-4 w-4 ring-4 ring-emerald-400/60' : ''
               }`}
               style={{ left: `${dot.x}%`, top: `${dot.y}%` }}
-            >
-              {dot.isActiveRide ? (
-                <span className="absolute -top-2 -right-2 h-2 w-2 rounded-full bg-emerald-500 shadow" />
-              ) : null}
-            </div>
+            ></div>
           );
         })}
       </div>

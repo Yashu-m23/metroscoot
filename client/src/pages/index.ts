@@ -3,6 +3,7 @@ export { Home } from './Home';
 export { Explore } from './Explore';
 export { MyRide } from './MyRide';
 export { Receipts } from './Receipts';
+export { Profile } from './Profile';
 export { SignUp } from './SignUp';
 export { SignUpSuccess } from './SignUpSuccess';
 export { SignIn } from './SignIn';
