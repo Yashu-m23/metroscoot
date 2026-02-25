@@ -7,21 +7,41 @@ export interface Scooter {
   station_id: number;
   battery_percent: number;
   status: 'AVAILABLE' | 'IN_USE' | 'MAINTENANCE';
+  current_lat?: number | null;
+  current_lng?: number | null;
 }
 
-export const useStationScooters = (stationId?: number | string) => {
+export interface ScooterFilters {
+  available: boolean;
+  minBattery?: number;
+  sortBy: 'battery' | 'last_updated';
+}
+
+const buildQuery = (filters: ScooterFilters) => {
+  const params = new URLSearchParams();
+  params.set('available', String(filters.available));
+  if (filters.minBattery !== undefined) {
+    params.set('min_battery', String(filters.minBattery));
+  }
+  params.set('page', '1');
+  params.set('limit', '100');
+  params.set('sort_by', filters.sortBy);
+  return params.toString();
+};
+
+export const useStationScooters = (stationId?: number | string, filters?: ScooterFilters) => {
   return useQuery({
-    queryKey: ['stations', stationId, 'scooters'],
+    queryKey: ['stations', stationId, 'scooters', filters],
     queryFn: async (): Promise<Scooter[]> => {
-      if (!stationId) return [];
+      if (!stationId || !filters) return [];
       const response = await fetch(
-        `${API_BASE_URL}/stations/${stationId}/scooters?available=false&min_battery=0`
+        `${API_BASE_URL}/stations/${stationId}/scooters?${buildQuery(filters)}`
       );
       if (!response.ok) {
         throw new Error('Failed to load scooters');
       }
       return response.json();
     },
-    enabled: Boolean(stationId),
+    enabled: Boolean(stationId && filters),
   });
 };

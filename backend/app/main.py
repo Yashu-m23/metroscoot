@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .db import Base, get_engine, init_engine, db_session
 from .models import Scooter, ScooterStatus, Station
@@ -16,6 +17,13 @@ def create_app(db_url: str | None = None, seed: bool = True) -> FastAPI:
 
     app = FastAPI(title="MetroScoot API", version="0.1.0")
     app.state._engine = engine
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @app.exception_handler(HTTPException)
     async def http_exception_handler(request: Request, exc: HTTPException):

@@ -28,7 +28,7 @@ Each scooter has:
 
 Battery color theme rules (Explore page):
 - Green if battery > 70%
-- Orange if battery > 40%
+- Yellow if battery > 40%
 - Red if battery < 20% (red scooters are not unlockable)
 
 ### Ride (Simplified)

@@ -35,6 +35,7 @@ interface HomePageProps {
   onGoToProfile: () => void;
   onGoToReceipts: () => void;
   onLogout: () => void;
+  userInitial?: string;
   showGuestDialog: boolean;
   onCloseGuestDialog: () => void;
   isStationsLoading: boolean;
@@ -57,6 +58,7 @@ export const HomePage = ({
   onGoToProfile,
   onGoToReceipts,
   onLogout,
+  userInitial,
   showGuestDialog,
   onCloseGuestDialog,
   isStationsLoading,
@@ -200,7 +202,7 @@ export const HomePage = ({
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
                     <Avatar>
-                      <AvatarFallback>🙂</AvatarFallback>
+                      <AvatarFallback>{userInitial ?? 'M'}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>

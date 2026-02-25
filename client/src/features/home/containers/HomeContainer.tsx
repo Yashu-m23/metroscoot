@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import HomePage from '../components/HomePage';
 import { useCurrentRide } from '../hooks/useCurrentRide';
 import { getAuthToken } from '@/utils/authToken';
+import { getUserName } from '@/utils/userProfile';
 import { useQuery } from '@tanstack/react-query';
 import { clearAuthToken } from '@/utils/authToken';
 
@@ -20,6 +21,8 @@ export const HomeContainer = () => {
   const [showGuestDialog, setShowGuestDialog] = useState(false);
   const { ride, isLoading: isRideLoading, isGuest } = useCurrentRide();
   const token = getAuthToken();
+  const userName = getUserName();
+  const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
 
   const stationsQuery = useQuery({
     queryKey: ['stations'],
@@ -97,6 +100,7 @@ export const HomeContainer = () => {
         clearAuthToken();
         navigate('/');
       }}
+      userInitial={userInitial}
       showGuestDialog={showGuestDialog}
       onCloseGuestDialog={() => setShowGuestDialog(false)}
       isStationsLoading={stationsQuery.isLoading}

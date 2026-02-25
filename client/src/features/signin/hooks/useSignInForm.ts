@@ -44,10 +44,31 @@ export const useSignInForm = (): UseSignInFormResult => {
 
       return response.json();
     },
-    onSuccess: data => {
+    onSuccess: async data => {
       setAuthToken(data.access_token);
       setServerError(undefined);
-      setUserName(values.email.trim());
+      try {
+        const profileResponse = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'}/auth/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.access_token}`,
+            },
+          }
+        );
+        if (profileResponse.ok) {
+          const profile = (await profileResponse.json()) as { name?: string };
+          if (profile.name) {
+            setUserName(profile.name);
+          } else {
+            setUserName(values.email.trim());
+          }
+        } else {
+          setUserName(values.email.trim());
+        }
+      } catch {
+        setUserName(values.email.trim());
+      }
       navigate('/');
     },
     onError: error => {
