@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ReceiptsPage from '../components/ReceiptsPage';
 import { useReceipts, useSummary } from '../hooks/useReceipts';
 import { useStations } from '@/features/explore/hooks/useStations';
@@ -12,6 +12,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000
 
 export const ReceiptsContainer = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [page, setPage] = useState(1);
   const limit = 10;
   const token = getAuthToken();
@@ -26,6 +27,7 @@ export const ReceiptsContainer = () => {
   const isUnauthorized =
     receiptsQuery.error?.message === 'UNAUTHORIZED' ||
     summaryQuery.error?.message === 'UNAUTHORIZED';
+  const highlightRideId = (location.state as { highlightRideId?: number } | null)?.highlightRideId;
 
   const handleSearchScooter = async (query: string) => {
     const trimmed = query.trim();
@@ -86,6 +88,8 @@ export const ReceiptsContainer = () => {
       isError={Boolean(receiptsQuery.error)}
       isUnauthorized={Boolean(isUnauthorized || !token)}
       onRetry={() => receiptsQuery.refetch()}
+      highlightRideId={highlightRideId}
+      onClearHighlight={() => navigate('/receipts', { replace: true })}
     />
   );
 };

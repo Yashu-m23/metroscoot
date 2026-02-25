@@ -10,6 +10,7 @@ import { useStations } from '@/features/explore/hooks/useStations';
 import { clearAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useSelectedStation } from '@/hooks/useSelectedStation';
+import { useToast } from '@/components/useToast';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -39,6 +40,7 @@ export const MyRideContainer = () => {
   const userName = getUserName();
   const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
   const stations = useMemo(() => stationsQuery.data ?? [], [stationsQuery.data]);
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (ride?.station_id) {
@@ -164,12 +166,13 @@ export const MyRideContainer = () => {
         autoEndedRef.current = true;
         window.localStorage.setItem(pauseAutoEndKey, 'true');
         callRideAction(`/rides/${ride.id}/end`).then(() => {
+          showToast('Ride completed. Deposit released.');
           if (distanceKey) window.localStorage.removeItem(distanceKey);
           window.localStorage.removeItem(pauseStartedKey);
           window.localStorage.removeItem(pauseAutoEndKey);
           if (geofenceStartKey) window.localStorage.removeItem(geofenceStartKey);
           if (geofenceDoneKey) window.localStorage.removeItem(geofenceDoneKey);
-          navigate('/receipts');
+          navigate('/receipts', { state: { highlightRideId: ride.id } });
         });
       }
     };
@@ -187,6 +190,7 @@ export const MyRideContainer = () => {
     distanceKey,
     geofenceStartKey,
     geofenceDoneKey,
+    showToast,
   ]);
 
   const geofenceSimulation = useGeofenceSimulation({
@@ -214,6 +218,7 @@ export const MyRideContainer = () => {
   };
   const handleEnd = async () => {
     await callRideAction(`/rides/${ride?.id}/end`);
+    showToast('Ride completed. Deposit released.');
     if (ride && distanceKey) {
       window.localStorage.removeItem(distanceKey);
       if (pauseStartedKey) window.localStorage.removeItem(pauseStartedKey);
@@ -221,7 +226,11 @@ export const MyRideContainer = () => {
       if (geofenceStartKey) window.localStorage.removeItem(geofenceStartKey);
       if (geofenceDoneKey) window.localStorage.removeItem(geofenceDoneKey);
     }
-    navigate('/receipts');
+    if (ride) {
+      navigate('/receipts', { state: { highlightRideId: ride.id } });
+    } else {
+      navigate('/receipts');
+    }
   };
 
   const effectiveRide = useMemo(() => {
