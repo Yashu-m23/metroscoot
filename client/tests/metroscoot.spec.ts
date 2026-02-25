@@ -96,11 +96,12 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
 
   await expect(page).toHaveURL(/\/explore/);
 
-  const stationSelect = page.getByTestId('station-select').getByRole('button');
-  await stationSelect.click();
+  await page.getByTestId('station-select').click();
   await page.getByRole('menuitem', { name: 'Metro Hub A' }).click();
   await page.getByTestId('scooter-row').first().click();
   await page.getByTestId('unlock-btn').click();
+  await page.getByTestId('access-key-input').fill('1234');
+  await page.getByTestId('verify-unlock').click();
 
   await expect(page).toHaveURL(/\/my-ride/);
 

@@ -13,6 +13,10 @@ export const badgeVariants = cva(
           'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         ghost: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 [a&]:hover:underline',
+        accent: 'bg-[rgb(var(--background-accent))] text-[rgb(var(--content-accent))]',
+        positive: 'bg-[rgb(var(--background-positive))] text-[rgb(var(--content-positive))]',
+        warning: 'bg-[rgb(var(--background-warning))] text-[rgb(var(--content-warning))]',
+        negative: 'bg-[rgb(var(--background-negative))] text-[rgb(var(--content-negative))]',
       },
     },
     defaultVariants: {

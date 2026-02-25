@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { MapPin } from 'lucide-react';
 import { useHeroMapState } from '../hooks/useHeroMapState';
 
 interface HomeHeroMapProps {
@@ -108,7 +109,7 @@ export const HomeHeroMap = ({ stations, isLoading }: HomeHeroMapProps) => {
                       : 'bg-slate-800/70 shadow-[0_0_12px_rgba(59,130,246,0.35)]'
                   } ${isDimmed ? 'opacity-40' : 'opacity-100'} hover:scale-110`}
                 >
-                  📍
+                  <MapPin className="h-5 w-5 text-white" />
                 </span>
                 <span
                   className={`transition ${isDimmed ? 'opacity-40' : 'opacity-100'} ${isFocused ? 'text-emerald-200' : 'text-slate-200'}`}

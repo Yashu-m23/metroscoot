@@ -48,10 +48,31 @@ export const useSignUpForm = (): UseSignUpFormResult => {
 
       return response.json();
     },
-    onSuccess: data => {
+    onSuccess: async data => {
       setAuthToken(data.access_token);
-      setUserName(values.fullName.trim());
       setServerError(undefined);
+      try {
+        const profileResponse = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'}/auth/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.access_token}`,
+            },
+          }
+        );
+        if (profileResponse.ok) {
+          const profile = (await profileResponse.json()) as { name?: string };
+          if (profile.name) {
+            setUserName(profile.name);
+          } else {
+            setUserName(values.fullName.trim());
+          }
+        } else {
+          setUserName(values.fullName.trim());
+        }
+      } catch {
+        setUserName(values.fullName.trim());
+      }
       navigate('/');
     },
     onError: error => {
