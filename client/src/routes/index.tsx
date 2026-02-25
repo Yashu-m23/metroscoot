@@ -45,6 +45,10 @@ export const router = createHashRouter([
     element: <SignIn />,
   },
   {
+    path: '/login',
+    element: <SignIn />,
+  },
+  {
     path: '/signin-success',
     element: <SignInSuccess />,
   },

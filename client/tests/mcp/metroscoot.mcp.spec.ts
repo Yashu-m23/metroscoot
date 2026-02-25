@@ -108,6 +108,7 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
   await page.getByTestId('pause-btn').click();
   await page.getByTestId('resume-btn').click();
   await page.getByTestId('end-btn').click();
+  await page.getByTestId('confirm-end-btn').click();
 
   await expect(page).toHaveURL(/\/receipts/);
   await expect(page.getByRole('heading', { name: 'Receipts' })).toBeVisible();

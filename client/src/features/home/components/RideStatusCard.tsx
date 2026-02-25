@@ -21,6 +21,12 @@ const formatDuration = (seconds: number) => {
 
 const formatMoney = (value: number) => `₹ ${value.toFixed(2)}`;
 
+const parseBackendDate = (value?: string) => {
+  if (!value) return null;
+  const hasTimezone = /([zZ]|[+-]\d{2}:\d{2})$/.test(value);
+  return new Date(hasTimezone ? value : `${value}Z`);
+};
+
 export const RideStatusCard = ({
   ride,
   isLoading,
@@ -34,7 +40,8 @@ export const RideStatusCard = ({
     if (!ride?.started_at) {
       return;
     }
-    const startedAt = new Date(ride.started_at).getTime();
+    const startedAt = parseBackendDate(ride.started_at)?.getTime();
+    if (!startedAt) return;
     const tick = () => {
       const now = Date.now();
       const diff = Math.max(0, Math.floor((now - startedAt) / 1000));

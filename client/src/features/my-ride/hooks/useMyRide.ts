@@ -19,6 +19,11 @@ export const useMyRide = () => {
     },
     enabled: Boolean(token),
     refetchOnMount: 'always',
+    refetchInterval: query => {
+      const ride = query.state.data?.ride;
+      if (!ride) return false;
+      return ride.status === 'ACTIVE' || ride.status === 'PAUSED' ? 15000 : false;
+    },
     staleTime: 0,
   });
 };
