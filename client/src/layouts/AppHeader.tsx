@@ -187,7 +187,7 @@ export const AppHeader = ({
                 className="h-10 w-10 rounded-full p-0"
                 onClick={onGoToProfile}
               >
-                <Avatar>
+                <Avatar size="md" className="bg-muted text-muted-foreground">
                   <AvatarFallback>👤</AvatarFallback>
                 </Avatar>
               </Button>
@@ -195,8 +195,10 @@ export const AppHeader = ({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
-                    <Avatar>
-                      <AvatarFallback>{userInitial ?? 'M'}</AvatarFallback>
+                    <Avatar size="md" className="bg-primary text-primary-foreground">
+                      <AvatarFallback className="font-semibold">
+                        {userInitial ?? 'M'}
+                      </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
