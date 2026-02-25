@@ -6,6 +6,7 @@ import { getAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useQuery } from '@tanstack/react-query';
 import { clearAuthToken } from '@/utils/authToken';
+import { useSelectedStation } from '@/hooks/useSelectedStation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -16,7 +17,7 @@ interface Station {
 
 export const HomeContainer = () => {
   const navigate = useNavigate();
-  const [selectedStationId, setSelectedStationId] = useState<string | number | null>(null);
+  const { selectedStationId, setSelectedStationId } = useSelectedStation();
   const [showStationError, setShowStationError] = useState(false);
   const [showGuestDialog, setShowGuestDialog] = useState(false);
   const { ride, isLoading: isRideLoading, isGuest } = useCurrentRide();
@@ -68,7 +69,7 @@ export const HomeContainer = () => {
     <HomePage
       stations={stations}
       selectedStationId={selectedStationId}
-      onSelectStation={setSelectedStationId}
+      onSelectStation={id => setSelectedStationId(Number(id))}
       onGoHome={() => navigate('/')}
       onSearchScooter={handleSearchScooter}
       hasActiveRide={Boolean(ride)}

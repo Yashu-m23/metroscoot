@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import MyRidePage from '../components/MyRidePage';
 import { useMyRide } from '../hooks/useMyRide';
 import { useScooter } from '../hooks/useScooter';
+import { useGeofenceSimulation } from '../hooks/useGeofenceSimulation';
+import { useScooterAnimation } from '../hooks/useScooterAnimation';
 import { getAuthToken } from '@/utils/authToken';
 import { useStations } from '@/features/explore/hooks/useStations';
 import { clearAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
+import { useSelectedStation } from '@/hooks/useSelectedStation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -22,7 +25,7 @@ export const MyRideContainer = () => {
   const { data, refetch } = useMyRide();
   const ride = data?.ride ?? null;
   const stationsQuery = useStations();
-  const [selectedStationId, setSelectedStationId] = useState<number | null>(null);
+  const { selectedStationId, setSelectedStationId } = useSelectedStation();
   const scooterQuery = useScooter(ride?.scooter_id);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,15 +34,17 @@ export const MyRideContainer = () => {
   const [pauseRemainingSeconds, setPauseRemainingSeconds] = useState<number | null>(null);
   const autoEndedRef = useRef(false);
   const [localStatus, setLocalStatus] = useState<'ACTIVE' | 'PAUSED' | 'ENDED' | null>(null);
+  const [isOutOfBounds, setIsOutOfBounds] = useState(false);
+  const [oobRemainingSeconds, setOobRemainingSeconds] = useState<number | null>(null);
   const userName = getUserName();
   const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
-  const stations = stationsQuery.data ?? [];
+  const stations = useMemo(() => stationsQuery.data ?? [], [stationsQuery.data]);
 
   useEffect(() => {
     if (ride?.station_id) {
       setSelectedStationId(ride.station_id);
     }
-  }, [ride?.station_id]);
+  }, [ride?.station_id, setSelectedStationId]);
 
   useEffect(() => {
     if (ride?.status) {
@@ -55,6 +60,8 @@ export const MyRideContainer = () => {
   const distanceKey = ride ? `metroscoot:ride:${ride.id}:distance_m` : null;
   const pauseStartedKey = ride ? `metroscoot:ride:${ride.id}:pause_started_at_iso` : null;
   const pauseAutoEndKey = ride ? `metroscoot:ride:${ride.id}:pause_autoend_done` : null;
+  const geofenceStartKey = ride ? `metroscoot:ride:${ride.id}:geofence_start` : null;
+  const geofenceDoneKey = ride ? `metroscoot:ride:${ride.id}:geofence_done` : null;
   const rideStatus = localStatus ?? ride?.status;
 
   const seededSpeed = useMemo(() => {
@@ -160,6 +167,8 @@ export const MyRideContainer = () => {
           if (distanceKey) window.localStorage.removeItem(distanceKey);
           window.localStorage.removeItem(pauseStartedKey);
           window.localStorage.removeItem(pauseAutoEndKey);
+          if (geofenceStartKey) window.localStorage.removeItem(geofenceStartKey);
+          if (geofenceDoneKey) window.localStorage.removeItem(geofenceDoneKey);
           navigate('/receipts');
         });
       }
@@ -168,7 +177,32 @@ export const MyRideContainer = () => {
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [ride, rideStatus, pauseStartedKey, pauseAutoEndKey, callRideAction, navigate, distanceKey]);
+  }, [
+    ride,
+    rideStatus,
+    pauseStartedKey,
+    pauseAutoEndKey,
+    callRideAction,
+    navigate,
+    distanceKey,
+    geofenceStartKey,
+    geofenceDoneKey,
+  ]);
+
+  const geofenceSimulation = useGeofenceSimulation({
+    rideId: ride?.id,
+    rideStatus: rideStatus ?? null,
+  });
+
+  useEffect(() => {
+    setIsOutOfBounds(geofenceSimulation.isOutOfBounds);
+    setOobRemainingSeconds(geofenceSimulation.oobRemainingSeconds);
+  }, [geofenceSimulation.isOutOfBounds, geofenceSimulation.oobRemainingSeconds]);
+
+  const activeScooterPosition = useScooterAnimation({
+    phase: geofenceSimulation.phase,
+    isPaused: rideStatus === 'PAUSED',
+  });
 
   const handlePause = async () => {
     setLocalStatus('PAUSED');
@@ -184,6 +218,8 @@ export const MyRideContainer = () => {
       window.localStorage.removeItem(distanceKey);
       if (pauseStartedKey) window.localStorage.removeItem(pauseStartedKey);
       if (pauseAutoEndKey) window.localStorage.removeItem(pauseAutoEndKey);
+      if (geofenceStartKey) window.localStorage.removeItem(geofenceStartKey);
+      if (geofenceDoneKey) window.localStorage.removeItem(geofenceDoneKey);
     }
     navigate('/receipts');
   };
@@ -219,6 +255,13 @@ export const MyRideContainer = () => {
     const secs = pauseRemainingSeconds % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }, [pauseRemainingSeconds]);
+
+  const oobRemainingLabel = useMemo(() => {
+    if (oobRemainingSeconds === null) return null;
+    const mins = Math.floor(oobRemainingSeconds / 60);
+    const secs = oobRemainingSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }, [oobRemainingSeconds]);
 
   return (
     <MyRidePage
@@ -261,12 +304,16 @@ export const MyRideContainer = () => {
         }
       }}
       hasActiveRide={Boolean(ride)}
+      rideScooterId={ride?.scooter_id ?? null}
+      activeScooterPosition={activeScooterPosition}
       stationName={stationName}
       batteryPercent={scooterQuery.data?.battery_percent ?? null}
       durationLabel={durationLabel}
       costLabel={costLabel}
       distanceLabel={distanceLabel}
       pauseRemainingLabel={pauseRemainingLabel}
+      isOutOfBounds={isOutOfBounds}
+      oobRemainingLabel={oobRemainingLabel}
       isActionLoading={isActionLoading}
       error={error}
       onPause={handlePause}

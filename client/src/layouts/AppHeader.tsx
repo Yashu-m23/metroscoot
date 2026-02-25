@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { ChevronDown, Search } from 'lucide-react';
 import { Button } from '@/design-system/ui/button';
 import { Input } from '@/design-system/ui/input';
 import { Avatar, AvatarFallback } from '@/design-system/ui/avatar';
@@ -16,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/design-system/ui/dialog';
+import MetroBikeIcon from '@/assets/icons/metro-bike.svg';
 
 export interface StationOption {
   id: string | number;
@@ -57,6 +59,7 @@ export const AppHeader = ({
   enableShadowOnScroll = false,
   blockStationSwitch = false,
 }: AppHeaderProps) => {
+  const location = useLocation();
   const [searchValue, setSearchValue] = useState('');
   const [showStationBlock, setShowStationBlock] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -92,9 +95,9 @@ export const AppHeader = ({
                   onGoHome();
                 }
               }}
-              className="flex items-center gap-2 text-lg font-semibold text-foreground"
+              className="flex cursor-pointer items-center gap-2 text-lg font-semibold text-foreground transition hover:text-foreground/80"
             >
-              <span className="text-xl font-semibold text-primary">🛴</span>
+              <img src={MetroBikeIcon} alt="MetroScoot" className="h-6 w-6" />
               <span>MetroScoot</span>
             </div>
             <div className="ml-4 hidden md:block">
@@ -103,6 +106,7 @@ export const AppHeader = ({
                   <Button
                     variant="outline"
                     className="rounded-full border-border bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm"
+                    data-testid="header-station-select"
                   >
                     {selectedStationName ?? 'Select Station'}
                     <ChevronDown className="size-4 text-muted-foreground" />
@@ -138,7 +142,9 @@ export const AppHeader = ({
                   onGoToExplore();
                 }
               }}
-              className="cursor-pointer transition hover:text-foreground"
+              className={`cursor-pointer transition hover:text-foreground ${
+                location.pathname === '/explore' ? 'font-semibold text-foreground' : ''
+              }`}
             >
               Explore
             </div>
@@ -151,7 +157,9 @@ export const AppHeader = ({
                   onGoToRide();
                 }
               }}
-              className="relative flex cursor-pointer items-center gap-2 transition hover:text-foreground"
+              className={`relative flex cursor-pointer items-center gap-2 transition hover:text-foreground ${
+                location.pathname === '/my-ride' ? 'font-semibold text-foreground' : ''
+              }`}
             >
               <span>My Ride</span>
               {hasActiveRide ? <span className="h-2 w-2 rounded-full bg-emerald-500" /> : null}
@@ -160,6 +168,7 @@ export const AppHeader = ({
 
           <div className="flex flex-1 items-center justify-end gap-4">
             <div className="relative hidden max-w-xs flex-1 md:block">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchValue}
                 onChange={event => setSearchValue(event.target.value)}
@@ -169,7 +178,7 @@ export const AppHeader = ({
                   }
                 }}
                 placeholder="Search Scooter ID"
-                className="h-10 rounded-full bg-muted px-4 text-sm"
+                className="h-10 rounded-full bg-muted px-10 text-sm"
               />
             </div>
             {isGuest ? (

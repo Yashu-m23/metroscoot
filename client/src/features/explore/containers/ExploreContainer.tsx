@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ExplorePage from '../components/ExplorePage';
 import { useStations } from '../hooks/useStations';
-import { useStationScooters, type ScooterFilters } from '../hooks/useStationScooters';
+import { useStationScooters, type Scooter, type ScooterFilters } from '../hooks/useStationScooters';
 import { getAuthToken } from '@/utils/authToken';
 import { useCurrentRide } from '@/features/home/hooks/useCurrentRide';
 import { clearAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useQueryClient } from '@tanstack/react-query';
+import { useSelectedStation } from '@/hooks/useSelectedStation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -16,7 +17,7 @@ export const ExploreContainer = () => {
   const queryClient = useQueryClient();
   const stationsQuery = useStations();
   const stations = stationsQuery.data ?? [];
-  const [selectedStationId, setSelectedStationId] = useState<number | null>(null);
+  const { selectedStationId, setSelectedStationId } = useSelectedStation();
   const [filters, setFilters] = useState<ScooterFilters>({
     available: false,
     sortBy: 'battery',
@@ -25,14 +26,24 @@ export const ExploreContainer = () => {
   const scooters = useMemo(() => scootersQuery.data ?? [], [scootersQuery.data]);
   const [selectedScooterId, setSelectedScooterId] = useState<string | null>(null);
   const { ride, isGuest } = useCurrentRide();
+  const activeRideScooterId = ride?.scooter_id ?? null;
   const token = getAuthToken();
   const userName = getUserName();
   const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
 
+  const effectiveScooters = useMemo(() => {
+    if (!activeRideScooterId) return scooters;
+    return scooters.map(scooter =>
+      scooter.id === activeRideScooterId && scooter.status === 'AVAILABLE'
+        ? { ...scooter, status: 'IN_USE' as Scooter['status'] }
+        : scooter
+    );
+  }, [scooters, activeRideScooterId]);
+
   const selectedScooter = useMemo(() => {
     if (!selectedScooterId) return null;
-    return scooters.find(scooter => scooter.id === selectedScooterId) ?? null;
-  }, [selectedScooterId, scooters]);
+    return effectiveScooters.find(scooter => scooter.id === selectedScooterId) ?? null;
+  }, [selectedScooterId, effectiveScooters]);
 
   const handleUnlock = async (accessKey: string) => {
     if (!token) {
@@ -57,6 +68,9 @@ export const ExploreContainer = () => {
 
     if (response.ok) {
       await queryClient.invalidateQueries({ queryKey: ['rides', 'current'] });
+      await queryClient.invalidateQueries({
+        queryKey: ['stations', selectedStationId, 'scooters'],
+      });
       navigate('/my-ride');
       return { ok: true };
     }
@@ -99,7 +113,7 @@ export const ExploreContainer = () => {
         setSelectedStationId(id);
         setSelectedScooterId(null);
       }}
-      scooters={scooters}
+      scooters={effectiveScooters}
       selectedScooter={selectedScooter}
       onSelectScooter={scooter => setSelectedScooterId(scooter.id)}
       onUnlock={handleUnlock}
