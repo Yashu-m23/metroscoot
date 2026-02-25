@@ -7,11 +7,13 @@ import { getAuthToken } from '@/utils/authToken';
 import { useCurrentRide } from '@/features/home/hooks/useCurrentRide';
 import { clearAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
+import { useQueryClient } from '@tanstack/react-query';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
 export const ExploreContainer = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const stationsQuery = useStations();
   const stations = stationsQuery.data ?? [];
   const [selectedStationId, setSelectedStationId] = useState<number | null>(null);
@@ -54,6 +56,7 @@ export const ExploreContainer = () => {
     });
 
     if (response.ok) {
+      await queryClient.invalidateQueries({ queryKey: ['rides', 'current'] });
       navigate('/my-ride');
       return { ok: true };
     }
@@ -107,6 +110,7 @@ export const ExploreContainer = () => {
       onChangeFilters={setFilters}
       onGoHome={() => navigate('/')}
       onGoToRide={() => navigate('/my-ride')}
+      onGoToExplore={() => navigate('/explore')}
       onGoToProfile={() => {
         if (!token || isGuest) {
           navigate('/signup');

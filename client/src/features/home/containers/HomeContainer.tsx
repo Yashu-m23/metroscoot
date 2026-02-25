@@ -69,6 +69,7 @@ export const HomeContainer = () => {
       stations={stations}
       selectedStationId={selectedStationId}
       onSelectStation={setSelectedStationId}
+      onGoHome={() => navigate('/')}
       onSearchScooter={handleSearchScooter}
       hasActiveRide={Boolean(ride)}
       isGuest={!token || isGuest}
@@ -87,6 +88,13 @@ export const HomeContainer = () => {
           return;
         }
         navigate('/my-ride');
+      }}
+      onGoToExplore={() => {
+        if (!token || isGuest) {
+          setShowGuestDialog(true);
+          return;
+        }
+        navigate('/explore');
       }}
       onGoToProfile={() => {
         if (!token || isGuest) {

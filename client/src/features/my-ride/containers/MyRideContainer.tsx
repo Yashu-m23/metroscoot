@@ -1,33 +1,279 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MyRidePage from '../components/MyRidePage';
 import { useMyRide } from '../hooks/useMyRide';
+import { useScooter } from '../hooks/useScooter';
 import { getAuthToken } from '@/utils/authToken';
+import { useStations } from '@/features/explore/hooks/useStations';
+import { clearAuthToken } from '@/utils/authToken';
+import { getUserName } from '@/utils/userProfile';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
+
+const parseBackendDate = (value?: string) => {
+  if (!value) return null;
+  const hasTimezone = /([zZ]|[+-]\d{2}:\d{2})$/.test(value);
+  return new Date(hasTimezone ? value : `${value}Z`);
+};
 
 export const MyRideContainer = () => {
   const navigate = useNavigate();
   const token = getAuthToken();
-  const { data } = useMyRide();
+  const { data, refetch } = useMyRide();
   const ride = data?.ride ?? null;
+  const stationsQuery = useStations();
+  const [selectedStationId, setSelectedStationId] = useState<number | null>(null);
+  const scooterQuery = useScooter(ride?.scooter_id);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [durationSeconds, setDurationSeconds] = useState(0);
+  const [distanceMeters, setDistanceMeters] = useState(0);
+  const [pauseRemainingSeconds, setPauseRemainingSeconds] = useState<number | null>(null);
+  const autoEndedRef = useRef(false);
+  const [localStatus, setLocalStatus] = useState<'ACTIVE' | 'PAUSED' | 'ENDED' | null>(null);
+  const userName = getUserName();
+  const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
+  const stations = stationsQuery.data ?? [];
 
-  const callRideAction = async (path: string) => {
-    if (!token || !ride) return;
-    await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
+  useEffect(() => {
+    if (ride?.station_id) {
+      setSelectedStationId(ride.station_id);
+    }
+  }, [ride?.station_id]);
+
+  useEffect(() => {
+    if (ride?.status) {
+      setLocalStatus(ride.status);
+    }
+  }, [ride?.status]);
+
+  const stationName = useMemo(() => {
+    if (!ride?.station_id) return null;
+    return stationsQuery.data?.find(station => station.id === ride.station_id)?.name ?? null;
+  }, [ride?.station_id, stationsQuery.data]);
+
+  const distanceKey = ride ? `metroscoot:ride:${ride.id}:distance_m` : null;
+  const pauseStartedKey = ride ? `metroscoot:ride:${ride.id}:pause_started_at_iso` : null;
+  const pauseAutoEndKey = ride ? `metroscoot:ride:${ride.id}:pause_autoend_done` : null;
+  const rideStatus = localStatus ?? ride?.status;
+
+  const seededSpeed = useMemo(() => {
+    if (!ride) return 0;
+    const seed = ride.id * 9301 + 49297;
+    const normalized = (seed % 250) / 100;
+    return 2 + normalized;
+  }, [ride]);
+
+  const callRideAction = useCallback(
+    async (path: string) => {
+      if (!token || !ride) return;
+      setIsActionLoading(true);
+      setError(null);
+      try {
+        const response = await fetch(`${API_BASE_URL}${path}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) {
+          throw new Error('Request failed');
+        }
+        await refetch();
+      } catch (actionError) {
+        setError(actionError instanceof Error ? actionError.message : 'Request failed');
+      } finally {
+        setIsActionLoading(false);
+      }
+    },
+    [token, ride, refetch]
+  );
+
+  useEffect(() => {
+    if (!ride) return;
+    const startedAt = parseBackendDate(ride.started_at)?.getTime();
+    if (!startedAt) return;
+    const tick = () => {
+      const now = Date.now();
+      const elapsed = Math.max(0, Math.floor((now - startedAt) / 1000));
+      const paused = ride.total_pause_seconds ?? 0;
+      setDurationSeconds(Math.max(0, elapsed - paused));
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [ride]);
+
+  useEffect(() => {
+    if (!ride || !distanceKey) return;
+    const stored = window.localStorage.getItem(distanceKey);
+    if (stored) {
+      const parsed = Number.parseFloat(stored);
+      if (!Number.isNaN(parsed)) {
+        setDistanceMeters(parsed);
+      }
+    } else {
+      setDistanceMeters(0);
+    }
+  }, [ride, distanceKey]);
+
+  useEffect(() => {
+    if (!ride || !distanceKey) return;
+    if (rideStatus !== 'ACTIVE') return;
+    const interval = window.setInterval(() => {
+      setDistanceMeters(prev => {
+        const next = prev + seededSpeed;
+        window.localStorage.setItem(distanceKey, next.toString());
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [ride, rideStatus, distanceKey, seededSpeed]);
+
+  useEffect(() => {
+    if (!ride || !pauseStartedKey || !pauseAutoEndKey) return;
+    if (rideStatus !== 'PAUSED') {
+      window.localStorage.removeItem(pauseStartedKey);
+      window.localStorage.removeItem(pauseAutoEndKey);
+      setPauseRemainingSeconds(null);
+      autoEndedRef.current = false;
+      return;
+    }
+
+    let pauseStartedAt = window.localStorage.getItem(pauseStartedKey);
+    if (!pauseStartedAt) {
+      pauseStartedAt = new Date().toISOString();
+      window.localStorage.setItem(pauseStartedKey, pauseStartedAt);
+    }
+
+    const tick = () => {
+      const started = new Date(pauseStartedAt as string).getTime();
+      const now = Date.now();
+      const elapsed = Math.floor((now - started) / 1000);
+      const remaining = Math.max(0, 600 - elapsed);
+      setPauseRemainingSeconds(remaining);
+
+      if (remaining === 0 && !autoEndedRef.current) {
+        const alreadyDone = window.localStorage.getItem(pauseAutoEndKey);
+        if (alreadyDone) return;
+        autoEndedRef.current = true;
+        window.localStorage.setItem(pauseAutoEndKey, 'true');
+        callRideAction(`/rides/${ride.id}/end`).then(() => {
+          if (distanceKey) window.localStorage.removeItem(distanceKey);
+          window.localStorage.removeItem(pauseStartedKey);
+          window.localStorage.removeItem(pauseAutoEndKey);
+          navigate('/receipts');
+        });
+      }
+    };
+
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [ride, rideStatus, pauseStartedKey, pauseAutoEndKey, callRideAction, navigate, distanceKey]);
+
+  const handlePause = async () => {
+    setLocalStatus('PAUSED');
+    await callRideAction(`/rides/${ride?.id}/pause`);
   };
+  const handleResume = async () => {
+    setLocalStatus('ACTIVE');
+    await callRideAction(`/rides/${ride?.id}/resume`);
+  };
+  const handleEnd = async () => {
+    await callRideAction(`/rides/${ride?.id}/end`);
+    if (ride && distanceKey) {
+      window.localStorage.removeItem(distanceKey);
+      if (pauseStartedKey) window.localStorage.removeItem(pauseStartedKey);
+      if (pauseAutoEndKey) window.localStorage.removeItem(pauseAutoEndKey);
+    }
+    navigate('/receipts');
+  };
+
+  const effectiveRide = useMemo(() => {
+    if (!ride) return null;
+    return { ...ride, status: localStatus ?? ride.status };
+  }, [ride, localStatus]);
+
+  const costLabel = useMemo(() => {
+    if (!ride) return '₹0.00';
+    if (ride.current_cost !== null && ride.current_cost !== undefined) {
+      return `₹${ride.current_cost.toFixed(2)}`;
+    }
+    const minutes = Math.ceil(durationSeconds / 60);
+    return `₹${(minutes * 10).toFixed(2)}`;
+  }, [ride, durationSeconds]);
+
+  const distanceLabel = useMemo(() => {
+    const km = distanceMeters / 1000;
+    return `${km.toFixed(2)} km`;
+  }, [distanceMeters]);
+
+  const durationLabel = useMemo(() => {
+    const mins = Math.floor(durationSeconds / 60);
+    const secs = durationSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }, [durationSeconds]);
+
+  const pauseRemainingLabel = useMemo(() => {
+    if (pauseRemainingSeconds === null) return null;
+    const mins = Math.floor(pauseRemainingSeconds / 60);
+    const secs = pauseRemainingSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }, [pauseRemainingSeconds]);
 
   return (
     <MyRidePage
-      ride={ride}
-      onPause={() => callRideAction(`/rides/${ride?.id}/pause`)}
-      onResume={() => callRideAction(`/rides/${ride?.id}/resume`)}
-      onEnd={async () => {
-        await callRideAction(`/rides/${ride?.id}/end`);
-        navigate('/receipts');
+      ride={effectiveRide}
+      isGuest={!token}
+      isLoading={Boolean(token) && data === undefined}
+      stations={stations}
+      selectedStationId={selectedStationId}
+      onSelectStation={setSelectedStationId}
+      onGoHome={() => navigate('/')}
+      onGoToRide={() => navigate('/my-ride')}
+      onGoToExplore={() => navigate('/explore')}
+      onGoToProfile={() => {
+        if (!token) {
+          navigate('/signup');
+          return;
+        }
+        navigate('/profile');
       }}
+      onGoToReceipts={() => navigate('/receipts')}
+      onLogout={() => {
+        clearAuthToken();
+        navigate('/');
+      }}
+      userInitial={userInitial}
+      onSearchScooter={async query => {
+        const trimmed = query.trim();
+        if (!trimmed) return;
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
+          );
+          if (!response.ok) {
+            window.alert('Scooter not found.');
+            return;
+          }
+          navigate('/explore');
+        } catch {
+          window.alert('Unable to search for scooter.');
+        }
+      }}
+      hasActiveRide={Boolean(ride)}
+      stationName={stationName}
+      batteryPercent={scooterQuery.data?.battery_percent ?? null}
+      durationLabel={durationLabel}
+      costLabel={costLabel}
+      distanceLabel={distanceLabel}
+      pauseRemainingLabel={pauseRemainingLabel}
+      isActionLoading={isActionLoading}
+      error={error}
+      onPause={handlePause}
+      onResume={handleResume}
+      onEnd={handleEnd}
+      onBookRide={() => navigate('/explore')}
+      onLogin={() => navigate('/login')}
     />
   );
 };

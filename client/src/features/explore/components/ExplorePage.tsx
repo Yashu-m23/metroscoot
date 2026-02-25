@@ -11,8 +11,8 @@ import {
 } from '@/design-system/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/design-system/ui/dialog';
 import { Input } from '@/design-system/ui/input';
-import { Avatar, AvatarFallback } from '@/design-system/ui/avatar';
 import GuestAuthDialog from '@/features/home/components/GuestAuthDialog';
+import { AppFooter, AppHeader } from '@/layouts';
 import type { Scooter, ScooterFilters } from '../hooks/useStationScooters';
 import type { Station } from '../hooks/useStations';
 
@@ -31,6 +31,7 @@ interface ExplorePageProps {
   onChangeFilters: (filters: ScooterFilters) => void;
   onGoHome: () => void;
   onGoToRide: () => void;
+  onGoToExplore: () => void;
   onGoToProfile: () => void;
   onGoToReceipts: () => void;
   onLogout: () => void;
@@ -93,6 +94,7 @@ export const ExplorePage = ({
   onChangeFilters,
   onGoHome,
   onGoToRide,
+  onGoToExplore,
   onGoToProfile,
   onGoToReceipts,
   onLogout,
@@ -103,7 +105,6 @@ export const ExplorePage = ({
   const [accessKey, setAccessKey] = useState('');
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [guestDialogOpen, setGuestDialogOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState('');
 
   const selectedStation = stations.find(station => station.id === selectedStationId) ?? null;
   const mapPositions = useMemo(() => computeMapPositions(scooters), [scooters]);
@@ -145,111 +146,21 @@ export const ExplorePage = ({
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={onGoHome}
-              onKeyDown={event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  onGoHome();
-                }
-              }}
-              className="flex items-center gap-2 text-lg font-semibold text-foreground"
-            >
-              <span className="text-xl font-semibold text-primary">🛴</span>
-              <span>MetroScoot</span>
-            </div>
-            <div className="ml-4 hidden md:block">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="rounded-full border-border bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm"
-                  >
-                    {selectedStationId
-                      ? (stations.find(option => option.id === selectedStationId)?.name ??
-                        'Select Station')
-                      : 'Select Station'}
-                    <ChevronDown className="size-4 text-foreground/60" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56">
-                  {stations.map(option => (
-                    <DropdownMenuItem key={option.id} onClick={() => onSelectStation(option.id)}>
-                      {option.name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-
-          <div className="hidden items-center gap-6 text-sm font-medium text-foreground/70 lg:flex">
-            <div className="cursor-pointer transition hover:text-foreground">Explore</div>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={onGoToRide}
-              onKeyDown={event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  onGoToRide();
-                }
-              }}
-              className="relative flex cursor-pointer items-center gap-2 transition hover:text-foreground"
-            >
-              <span>My Ride</span>
-              {hasActiveRide ? <span className="h-2 w-2 rounded-full bg-primary" /> : null}
-            </div>
-          </div>
-
-          <div className="flex flex-1 items-center justify-end gap-4">
-            <div className="relative hidden max-w-xs flex-1 md:block">
-              <Input
-                value={searchValue}
-                onChange={event => setSearchValue(event.target.value)}
-                onKeyDown={event => {
-                  if (event.key === 'Enter') {
-                    onSearchScooter(searchValue);
-                  }
-                }}
-                placeholder="Search Scooter ID"
-                className="h-10 rounded-full bg-muted px-4 text-sm"
-              />
-            </div>
-            {isGuest ? (
-              <Button
-                variant="ghost"
-                className="h-10 w-10 rounded-full p-0"
-                onClick={onGoToProfile}
-              >
-                <Avatar>
-                  <AvatarFallback>👤</AvatarFallback>
-                </Avatar>
-              </Button>
-            ) : (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
-                    <Avatar>
-                      <AvatarFallback>{userInitial ?? 'M'}</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-40">
-                  <DropdownMenuItem onClick={onGoToProfile}>Profile</DropdownMenuItem>
-                  <DropdownMenuItem onClick={onGoToReceipts}>Receipts</DropdownMenuItem>
-                  <DropdownMenuItem onClick={onLogout} variant="destructive">
-                    Logout
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </div>
-        </div>
-      </header>
+      <AppHeader
+        stations={stations}
+        selectedStationId={selectedStationId}
+        onSelectStation={id => onSelectStation(Number(id))}
+        onGoHome={onGoHome}
+        onGoToRide={onGoToRide}
+        onGoToExplore={onGoToExplore}
+        onGoToProfile={onGoToProfile}
+        onGoToReceipts={onGoToReceipts}
+        onLogout={onLogout}
+        onSearchScooter={onSearchScooter}
+        isGuest={isGuest}
+        hasActiveRide={hasActiveRide}
+        userInitial={userInitial}
+      />
 
       <main className="flex-1 px-6 py-10">
         <div className="mx-auto w-full max-w-6xl">
@@ -580,25 +491,7 @@ export const ExplorePage = ({
         </div>
       </main>
 
-      <footer className="bg-foreground/95 py-6 text-sm text-background">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-6 md:flex-row">
-          <div className="flex flex-wrap items-center gap-6">
-            <Button type="button" variant="ghost" className="h-auto px-0 text-background">
-              Privacy
-            </Button>
-            <Button type="button" variant="ghost" className="h-auto px-0 text-background">
-              Accessibility
-            </Button>
-            <Button type="button" variant="ghost" className="h-auto px-0 text-background">
-              Terms
-            </Button>
-            <Button type="button" variant="ghost" className="h-auto px-0 text-background">
-              Helpline
-            </Button>
-          </div>
-          <div className="text-background/80">© 2026 MetroScoot</div>
-        </div>
-      </footer>
+      <AppFooter />
 
       <Dialog open={unlockOpen} onOpenChange={setUnlockOpen}>
         <DialogContent className="w-[320px] max-w-[320px] p-4">
