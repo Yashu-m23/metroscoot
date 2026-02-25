@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import MetroBikeIcon from '@/assets/icons/metro-bike.svg';
 
 interface AuthShellProps {
   title: string;
@@ -11,7 +12,7 @@ export const AuthShell = ({ title, subtitle, children }: AuthShellProps) => {
     <div className="min-h-screen bg-gradient-to-b from-slate-100 to-slate-200 px-4 py-16">
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
         <div className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-          <span className="text-xl text-emerald-500">🛴</span>
+          <img src={MetroBikeIcon} alt="MetroScoot" className="h-6 w-6" />
           <span>MetroScoot</span>
         </div>
         <h1 className="mt-4 text-2xl font-semibold text-slate-900">{title}</h1>

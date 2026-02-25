@@ -79,7 +79,7 @@ export const RideStatusCard = ({
           <div className="flex flex-col gap-6">
             <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
               <div className="flex w-full flex-col gap-3 md:flex-row">
-                <Badge className="flex flex-1 justify-center rounded-full px-6 py-3 text-sm font-semibold">
+                <Badge className="flex flex-1 justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
                   ACTIVE
                 </Badge>
                 <Badge

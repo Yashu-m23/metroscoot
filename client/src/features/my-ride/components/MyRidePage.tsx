@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Battery, Clock, Pause, Play, Route, Square, Zap } from 'lucide-react';
+import { AlertTriangle, Battery, Clock, Pause, Play, Route, Square, Zap } from 'lucide-react';
 import { Button } from '@/design-system/ui/button';
 import { Card, CardContent } from '@/design-system/ui/card';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/design-system/ui/dialog';
 import { AppFooter, AppHeader } from '@/layouts';
 import type { Station } from '@/features/explore/hooks/useStations';
+import { StationGridMap } from '@/features/shared/StationGridMap';
 
 interface RideSummary {
   id: number;
@@ -41,12 +42,16 @@ interface MyRidePageProps {
   userInitial?: string;
   onSearchScooter: (query: string) => void;
   hasActiveRide: boolean;
+  rideScooterId?: string | null;
+  activeScooterPosition?: { x: number; y: number } | null;
   stationName?: string | null;
   batteryPercent?: number | null;
   durationLabel: string;
   costLabel: string;
   distanceLabel: string;
   pauseRemainingLabel?: string | null;
+  isOutOfBounds: boolean;
+  oobRemainingLabel?: string | null;
   isActionLoading: boolean;
   error?: string | null;
   onPause: () => void;
@@ -79,12 +84,16 @@ export const MyRidePage = ({
   userInitial,
   onSearchScooter,
   hasActiveRide,
+  rideScooterId,
+  activeScooterPosition,
   stationName,
   batteryPercent,
   durationLabel,
   costLabel,
   distanceLabel,
   pauseRemainingLabel,
+  isOutOfBounds,
+  oobRemainingLabel,
   isActionLoading,
   error,
   onPause,
@@ -201,6 +210,22 @@ export const MyRidePage = ({
               </CardContent>
             </Card>
 
+            {activeScooterPosition ? (
+              <StationGridMap
+                dots={[
+                  {
+                    id: rideScooterId ?? 'active',
+                    x: activeScooterPosition.x,
+                    y: activeScooterPosition.y,
+                    colorClass: 'bg-emerald-500',
+                    isActiveRide: true,
+                  },
+                ]}
+                stationName={stationName ?? 'Active Scooter'}
+                showLegend={false}
+              />
+            ) : null}
+
             <Card className="rounded-3xl border-border bg-card">
               <CardContent className="space-y-4 p-6">
                 <div className="text-sm font-semibold">Ride Details</div>
@@ -222,6 +247,18 @@ export const MyRidePage = ({
                 </div>
               </CardContent>
             </Card>
+
+            {isOutOfBounds ? (
+              <Card className="rounded-3xl border border-amber-200 bg-amber-50">
+                <CardContent className="space-y-2 p-5 text-sm text-amber-700">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <AlertTriangle className="h-4 w-4" />
+                    Out of bounds
+                  </div>
+                  <div>Return within {oobRemainingLabel ?? '--:--'} to avoid auto-end.</div>
+                </CardContent>
+              </Card>
+            ) : null}
 
             {ride.status === 'PAUSED' ? (
               <Card className="rounded-3xl border border-amber-200 bg-amber-50">

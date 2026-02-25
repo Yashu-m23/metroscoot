@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MapPin, Battery, Zap, ChevronDown, AlertCircle } from 'lucide-react';
+import { Battery, Zap, ChevronDown, AlertCircle, MapPin } from 'lucide-react';
 import { Badge } from '@/design-system/ui/badge';
 import { Button } from '@/design-system/ui/button';
 import { Card, CardContent } from '@/design-system/ui/card';
@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/design-syste
 import { Input } from '@/design-system/ui/input';
 import GuestAuthDialog from '@/features/home/components/GuestAuthDialog';
 import { AppFooter, AppHeader } from '@/layouts';
+import { StationGridMap } from '@/features/shared/StationGridMap';
 import type { Scooter, ScooterFilters } from '../hooks/useStationScooters';
 import type { Station } from '../hooks/useStations';
 
@@ -108,6 +109,20 @@ export const ExplorePage = ({
 
   const selectedStation = stations.find(station => station.id === selectedStationId) ?? null;
   const mapPositions = useMemo(() => computeMapPositions(scooters), [scooters]);
+  const gridDots = useMemo(
+    () =>
+      scooters.map((scooter, index) => {
+        const position = mapPositions[index] ?? { x: 50, y: 50 };
+        return {
+          id: scooter.id,
+          x: position.x,
+          y: position.y,
+          colorClass: batteryClasses(scooter.battery_percent).split(' ')[0],
+          isUnavailable: scooter.status !== 'AVAILABLE',
+        };
+      }),
+    [scooters, mapPositions]
+  );
 
   const availableCount = useMemo(
     () => scooters.filter(s => s.status === 'AVAILABLE' && s.battery_percent >= 20).length,
@@ -177,24 +192,20 @@ export const ExplorePage = ({
                   <p className="mt-2 text-sm text-foreground/70">
                     Choose a metro hub from the station selector.
                   </p>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button type="button" className="mt-6" data-testid="station-select">
-                        Select Station
-                        <ChevronDown className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-64">
-                      {stations.map(station => (
-                        <DropdownMenuItem
-                          key={station.id}
-                          onClick={() => onSelectStation(station.id)}
-                        >
-                          {station.name}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <Button
+                    type="button"
+                    className="mt-6"
+                    data-testid="station-select"
+                    onClick={() => {
+                      const firstStation = stations[0];
+                      if (firstStation) {
+                        onSelectStation(firstStation.id);
+                      }
+                    }}
+                  >
+                    Select Station
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
                 </CardContent>
               </Card>
             </div>
@@ -393,48 +404,17 @@ export const ExplorePage = ({
                       </div>
                     </div>
 
-                    <div className="mt-6 rounded-xl border border-border bg-muted/40 p-4">
-                      <div className="relative h-[300px] w-full rounded-lg bg-[linear-gradient(90deg,rgba(148,163,184,0.25)_1px,transparent_1px),linear-gradient(180deg,rgba(148,163,184,0.25)_1px,transparent_1px)] bg-[size:28px_28px]">
-                        <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-                          <MapPin className="h-5 w-5" />
-                        </div>
-                        {scooters.map((scooter, index) => {
-                          const position = mapPositions[index] ?? { x: 50, y: 50 };
-                          const selected = selectedScooter?.id === scooter.id;
-                          return (
-                            <div
-                              key={scooter.id}
-                              role="button"
-                              tabIndex={0}
-                              onClick={() => onSelectScooter(scooter)}
-                              onKeyDown={event => {
-                                if (event.key === 'Enter' || event.key === ' ') {
-                                  onSelectScooter(scooter);
-                                }
-                              }}
-                              className={`absolute flex h-3 w-3 items-center justify-center rounded-full border border-white shadow transition ${batteryClasses(scooter.battery_percent).split(' ')[0]} ${
-                                scooter.status === 'AVAILABLE' ? 'opacity-100' : 'opacity-40'
-                              } ${selected ? 'ring-4 ring-primary/40' : ''}`}
-                              style={{ left: `${position.x}%`, top: `${position.y}%` }}
-                            />
-                          );
-                        })}
-                      </div>
-                      <div className="mt-4 flex items-center justify-center gap-6 text-xs text-foreground/70">
-                        <div className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                          &gt;60%
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-amber-500" />
-                          &gt;20%
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-red-500" />
-                          &lt;20%
-                        </div>
-                      </div>
-                    </div>
+                    <StationGridMap
+                      dots={gridDots}
+                      stationName={selectedStation?.name}
+                      activeDotId={selectedScooter?.id ?? null}
+                      onDotClick={id => {
+                        const scooter = scooters.find(item => item.id === id);
+                        if (scooter) {
+                          onSelectScooter(scooter);
+                        }
+                      }}
+                    />
                   </CardContent>
                 </Card>
 
