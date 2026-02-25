@@ -219,7 +219,7 @@ def end_ride(
     ride.total_pause_seconds = total_pause
     ride.total_duration_seconds = duration
     ride.total_cost = total_cost
-    ride.total_distance_meters = 0.0
+    ride.total_distance_meters = round(duration * 3.0, 2)
     ride.deposit_blocked = False
     ride.paused_at = None
     scooter.status = ScooterStatus.AVAILABLE
