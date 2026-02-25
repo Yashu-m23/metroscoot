@@ -1,12 +1,79 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import ReceiptsPage from '../components/ReceiptsPage';
 import { useReceipts, useSummary } from '../hooks/useReceipts';
+import { useStations } from '@/features/explore/hooks/useStations';
+import { useSelectedStation } from '@/hooks/useSelectedStation';
+import { useCurrentRide } from '@/features/home/hooks/useCurrentRide';
+import { getAuthToken, clearAuthToken } from '@/utils/authToken';
+import { getUserName } from '@/utils/userProfile';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
 export const ReceiptsContainer = () => {
-  const receiptsQuery = useReceipts();
+  const navigate = useNavigate();
+  const [page, setPage] = useState(1);
+  const limit = 10;
+  const token = getAuthToken();
+  const { ride } = useCurrentRide();
+  const stationsQuery = useStations();
+  const stations = useMemo(() => stationsQuery.data ?? [], [stationsQuery.data]);
+  const { selectedStationId, setSelectedStationId } = useSelectedStation();
+  const receiptsQuery = useReceipts(page, limit);
   const summaryQuery = useSummary();
+  const userName = getUserName();
+  const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
+  const isUnauthorized =
+    receiptsQuery.error?.message === 'UNAUTHORIZED' ||
+    summaryQuery.error?.message === 'UNAUTHORIZED';
+
+  const handleSearchScooter = async (query: string) => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
+      );
+      if (!response.ok) {
+        window.alert('Scooter not found.');
+        return;
+      }
+      navigate('/explore');
+    } catch {
+      window.alert('Unable to search for scooter.');
+    }
+  };
 
   return (
     <ReceiptsPage
+      stations={stations}
+      selectedStationId={selectedStationId}
+      onSelectStation={id => setSelectedStationId(Number(id))}
+      onGoHome={() => navigate('/')}
+      onGoToRide={() => navigate('/my-ride')}
+      onGoToExplore={() => navigate('/explore')}
+      onGoToProfile={() => {
+        if (!token) {
+          navigate('/signup');
+          return;
+        }
+        navigate('/profile');
+      }}
+      onGoToReceipts={() => navigate('/receipts')}
+      onLogout={() => {
+        clearAuthToken();
+        navigate('/');
+      }}
+      onSearchScooter={handleSearchScooter}
+      isGuest={!token}
+      hasActiveRide={Boolean(ride)}
+      userInitial={userInitial}
+      rides={receiptsQuery.data?.rides ?? []}
+      total={receiptsQuery.data?.total ?? 0}
+      page={page}
+      limit={limit}
+      onPageChange={setPage}
       summary={
         summaryQuery.data ?? {
           total_rides: 0,
@@ -14,7 +81,11 @@ export const ReceiptsContainer = () => {
           total_distance_meters: 0,
         }
       }
-      rides={receiptsQuery.data?.rides ?? []}
+      currentRide={ride}
+      isLoading={receiptsQuery.isLoading || summaryQuery.isLoading}
+      isError={Boolean(receiptsQuery.error)}
+      isUnauthorized={Boolean(isUnauthorized || !token)}
+      onRetry={() => receiptsQuery.refetch()}
     />
   );
 };
