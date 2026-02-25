@@ -5,6 +5,7 @@ import {
   Explore,
   MyRide,
   Receipts,
+  Profile,
   SignUp,
   SignUpSuccess,
   SignIn,
@@ -27,6 +28,10 @@ export const router = createHashRouter([
   {
     path: '/receipts',
     element: <Receipts />,
+  },
+  {
+    path: '/profile',
+    element: <Profile />,
   },
   {
     path: '/demo',

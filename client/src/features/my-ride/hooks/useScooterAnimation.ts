@@ -48,8 +48,9 @@ export const useScooterAnimation = ({ phase, isPaused }: UseScooterAnimationPara
 
       const currentPhase = phaseRef.current;
 
+      t += 0.004;
+
       if (currentPhase === 'IN_BOUNDS') {
-        t += 0.004;
         const index = Math.floor(t) % pathPoints.length;
         const nextIndex = (index + 1) % pathPoints.length;
         const progress = t - Math.floor(t);
@@ -67,9 +68,20 @@ export const useScooterAnimation = ({ phase, isPaused }: UseScooterAnimationPara
       if (currentPhase === 'RETURNING') {
         returningStep += 1;
         const progress = Math.min(returningStep / 90, 1);
-        const x = 105 - 55 * progress;
-        const y = 40 + 15 * progress;
-        setPosition({ x, y });
+        if (progress < 1) {
+          const x = 105 - 55 * progress;
+          const y = 40 + 15 * progress;
+          setPosition({ x, y });
+        } else {
+          const index = Math.floor(t) % pathPoints.length;
+          const nextIndex = (index + 1) % pathPoints.length;
+          const innerProgress = t - Math.floor(t);
+          const start = pathPoints[index];
+          const end = pathPoints[nextIndex];
+          const x = start.x + (end.x - start.x) * innerProgress;
+          const y = start.y + (end.y - start.y) * innerProgress;
+          setPosition({ x, y });
+        }
       }
 
       frameId = window.requestAnimationFrame(tick);

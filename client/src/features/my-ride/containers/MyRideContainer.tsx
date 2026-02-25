@@ -37,6 +37,7 @@ export const MyRideContainer = () => {
   const [localStatus, setLocalStatus] = useState<'ACTIVE' | 'PAUSED' | 'ENDED' | null>(null);
   const [isOutOfBounds, setIsOutOfBounds] = useState(false);
   const [oobRemainingSeconds, setOobRemainingSeconds] = useState<number | null>(null);
+  const oobStorageKey = 'metroscoot:oob_active';
   const userName = getUserName();
   const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
   const stations = useMemo(() => stationsQuery.data ?? [], [stationsQuery.data]);
@@ -167,6 +168,7 @@ export const MyRideContainer = () => {
         window.localStorage.setItem(pauseAutoEndKey, 'true');
         callRideAction(`/rides/${ride.id}/end`).then(() => {
           showToast('Ride completed. Deposit released.');
+          window.localStorage.removeItem(oobStorageKey);
           if (distanceKey) window.localStorage.removeItem(distanceKey);
           window.localStorage.removeItem(pauseStartedKey);
           window.localStorage.removeItem(pauseAutoEndKey);
@@ -203,6 +205,14 @@ export const MyRideContainer = () => {
     setOobRemainingSeconds(geofenceSimulation.oobRemainingSeconds);
   }, [geofenceSimulation.isOutOfBounds, geofenceSimulation.oobRemainingSeconds]);
 
+  useEffect(() => {
+    if (isOutOfBounds) {
+      window.localStorage.setItem(oobStorageKey, 'true');
+    } else {
+      window.localStorage.removeItem(oobStorageKey);
+    }
+  }, [isOutOfBounds]);
+
   const activeScooterPosition = useScooterAnimation({
     phase: geofenceSimulation.phase,
     isPaused: rideStatus === 'PAUSED',
@@ -219,6 +229,7 @@ export const MyRideContainer = () => {
   const handleEnd = async () => {
     await callRideAction(`/rides/${ride?.id}/end`);
     showToast('Ride completed. Deposit released.');
+    window.localStorage.removeItem(oobStorageKey);
     if (ride && distanceKey) {
       window.localStorage.removeItem(distanceKey);
       if (pauseStartedKey) window.localStorage.removeItem(pauseStartedKey);

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, Search, AlertTriangle } from 'lucide-react';
 import { Button } from '@/design-system/ui/button';
 import { Input } from '@/design-system/ui/input';
 import { Avatar, AvatarFallback } from '@/design-system/ui/avatar';
@@ -63,6 +63,8 @@ export const AppHeader = ({
   const [searchValue, setSearchValue] = useState('');
   const [showStationBlock, setShowStationBlock] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [oobActive, setOobActive] = useState(false);
+  const oobStorageKey = 'metroscoot:oob_active';
 
   const selectedStationName = useMemo(() => {
     if (selectedStationId === null) return null;
@@ -76,6 +78,15 @@ export const AppHeader = ({
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [enableShadowOnScroll]);
+
+  useEffect(() => {
+    const checkOob = () => {
+      setOobActive(window.localStorage.getItem(oobStorageKey) === 'true');
+    };
+    checkOob();
+    const interval = window.setInterval(checkOob, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   return (
     <>
@@ -214,6 +225,17 @@ export const AppHeader = ({
           </div>
         </div>
       </header>
+
+      {oobActive ? (
+        <div className="sticky top-[72px] z-30 bg-background/95">
+          <div className="mx-auto w-full max-w-6xl px-6 pb-4">
+            <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 shadow-sm">
+              <AlertTriangle className="h-4 w-4" />
+              Out of bounds. Return to the Metro Hub to avoid auto-end.
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <Dialog open={showStationBlock} onOpenChange={setShowStationBlock}>
         <DialogContent className="max-w-md text-center">

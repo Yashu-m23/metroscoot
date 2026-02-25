@@ -345,7 +345,9 @@ export const MyRidePage = ({
         ) : null}
       </main>
 
-      <AppFooter />
+      <div className="mt-auto">
+        <AppFooter />
+      </div>
     </div>
   );
 };

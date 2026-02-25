@@ -99,7 +99,7 @@ export const ReceiptsPage = ({
 
   if (isUnauthorized) {
     return (
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="flex min-h-screen flex-col bg-background text-foreground">
         <AppHeader
           stations={stations}
           selectedStationId={selectedStationId}
@@ -115,7 +115,7 @@ export const ReceiptsPage = ({
           hasActiveRide={hasActiveRide}
           userInitial={userInitial}
         />
-        <main className="mx-auto flex min-h-[70vh] max-w-4xl items-center px-6 pt-24 pb-16">
+        <main className="mx-auto flex min-h-[70vh] max-w-4xl flex-1 items-center px-6 pt-24 pb-16">
           <Card className="w-full rounded-3xl border-border bg-card">
             <CardContent className="space-y-4 p-8 text-center">
               <CardTitle>Log in to view receipts</CardTitle>
@@ -126,13 +126,15 @@ export const ReceiptsPage = ({
             </CardContent>
           </Card>
         </main>
-        <AppFooter />
+        <div className="mt-auto">
+          <AppFooter />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <AppHeader
         stations={stations}
         selectedStationId={selectedStationId}
@@ -149,7 +151,7 @@ export const ReceiptsPage = ({
         userInitial={userInitial}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-6 pt-24 pb-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-24 pb-16">
         <header className="mb-6">
           <h1 className="text-2xl font-semibold">Receipts & Deposit</h1>
           <p className="text-sm text-muted-foreground">View your ride history and deposit status</p>
@@ -324,7 +326,9 @@ export const ReceiptsPage = ({
         </div>
       </main>
 
-      <AppFooter />
+      <div className="mt-auto">
+        <AppFooter />
+      </div>
 
       <Dialog
         open={Boolean(modalRide)}
