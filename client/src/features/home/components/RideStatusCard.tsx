@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import { Badge } from '@/design-system/ui/badge';
 import { Button } from '@/design-system/ui/button';
 import { Card, CardContent } from '@/design-system/ui/card';
@@ -98,19 +99,25 @@ export const RideStatusCard = ({
   }
 
   return (
-    <Card className="mx-auto w-full max-w-3xl rounded-3xl border-none bg-card text-center shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
-      <CardContent className="px-6 py-6">
-        <div className="flex flex-col items-center gap-3">
+    <Card className="mx-auto w-full max-w-2xl rounded-3xl border-none bg-card text-center shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
+      <CardContent className="px-8 py-8">
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <MapPin className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-lg font-semibold text-foreground">Ready to ride?</h3>
+            <p className="text-sm text-muted-foreground">
+              Select a station and unlock a scooter to get started.
+            </p>
+          </div>
           <Button
             type="button"
             onClick={onStartRide}
-            className="w-full rounded-full bg-foreground text-background hover:bg-foreground/90"
+            className="w-full max-w-md rounded-full bg-foreground text-background hover:bg-foreground/90"
           >
             Start a Ride
           </Button>
-          <p className="text-sm text-muted-foreground">
-            Select a station and unlock a scooter to begin.
-          </p>
         </div>
       </CardContent>
     </Card>
