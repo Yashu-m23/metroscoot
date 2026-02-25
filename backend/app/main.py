@@ -66,15 +66,19 @@ def create_app(db_url: str | None = None, seed: bool = True) -> FastAPI:
                 db.flush()
 
                 scooters = []
+                hub_b_unavailable = {3, 7, 12}
                 for station in stations:
                     for idx in range(1, 21):
                         scooter_id = f"SCOOTER_{station.id:02d}_{idx:02d}"
+                        status = ScooterStatus.AVAILABLE
+                        if station.id == 2 and idx in hub_b_unavailable:
+                            status = ScooterStatus.MAINTENANCE
                         scooters.append(
                             Scooter(
                                 id=scooter_id,
                                 station_id=station.id,
                                 battery_percent=random.randint(20, 100),
-                                status=ScooterStatus.AVAILABLE,
+                                status=status,
                                 current_lat=station.latitude,
                                 current_lng=station.longitude,
                                 last_updated_at=utc_now(),

@@ -77,10 +77,6 @@ export const HomeContainer = () => {
       isRideLoading={isRideLoading}
       ride={ride}
       onStartRide={() => {
-        if (!token || isGuest) {
-          setShowGuestDialog(true);
-          return;
-        }
         navigate('/explore');
       }}
       onGoToRide={() => {
@@ -91,10 +87,6 @@ export const HomeContainer = () => {
         navigate('/my-ride');
       }}
       onGoToExplore={() => {
-        if (!token || isGuest) {
-          setShowGuestDialog(true);
-          return;
-        }
         navigate('/explore');
       }}
       onGoToProfile={() => {
