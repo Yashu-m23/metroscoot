@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ExplorePage from '../components/ExplorePage';
 import { useStations } from '../hooks/useStations';
 import { useStationScooters, type Scooter, type ScooterFilters } from '../hooks/useStationScooters';
@@ -10,11 +10,13 @@ import { getUserName } from '@/utils/userProfile';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearRideSession, getRideSession, setRideSession } from '@/utils/rideSession';
 import { useSelectedStation } from '@/hooks/useSelectedStation';
+import { findScooterById } from '@/utils/scooterSearch';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
 export const ExploreContainer = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const stationsQuery = useStations();
   const stations = stationsQuery.data ?? [];
@@ -46,6 +48,20 @@ export const ExploreContainer = () => {
     if (!selectedScooterId) return null;
     return effectiveScooters.find(scooter => scooter.id === selectedScooterId) ?? null;
   }, [selectedScooterId, effectiveScooters]);
+
+  useEffect(() => {
+    const state = location.state as { highlightScooterId?: string; stationId?: number } | null;
+    if (!state) return;
+    window.setTimeout(() => {
+      if (state.stationId) {
+        setSelectedStationId(state.stationId);
+      }
+      if (state.highlightScooterId) {
+        setSelectedScooterId(state.highlightScooterId);
+      }
+      navigate('/explore', { replace: true, state: null });
+    }, 0);
+  }, [location.state, navigate, setSelectedStationId]);
 
   const handleUnlock = async (accessKey: string) => {
     if (!token) {
@@ -186,14 +202,16 @@ export const ExploreContainer = () => {
     if (!trimmed) return;
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
-      );
-      if (!response.ok) {
+      const scooter = await findScooterById(trimmed);
+      if (!scooter) {
         window.alert('Scooter not found.');
         return;
       }
-      navigate('/explore');
+      setSelectedStationId(scooter.station_id);
+      setSelectedScooterId(scooter.id);
+      navigate('/explore', {
+        state: { highlightScooterId: scooter.id, stationId: scooter.station_id },
+      });
     } catch {
       window.alert('Unable to search for scooter.');
     }

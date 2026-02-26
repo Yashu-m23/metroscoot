@@ -13,6 +13,7 @@ import { useSelectedStation } from '@/hooks/useSelectedStation';
 import { useToast } from '@/components/useToast';
 import { clearRideSession, setRideSession } from '@/utils/rideSession';
 import { useQueryClient } from '@tanstack/react-query';
+import { findScooterById } from '@/utils/scooterSearch';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -96,6 +97,11 @@ export const MyRideContainer = () => {
     return stationsQuery.data?.find(station => station.id === ride.station_id)?.name ?? null;
   }, [ride?.station_id, stationsQuery.data]);
 
+  const stationDetails = useMemo(() => {
+    if (!ride?.station_id) return null;
+    return stationsQuery.data?.find(station => station.id === ride.station_id) ?? null;
+  }, [ride?.station_id, stationsQuery.data]);
+
   const distanceKey = ride ? `metroscoot:ride:${ride.id}:distance_m` : null;
   const pauseStartedKey = ride ? `metroscoot:ride:${ride.id}:pause_started_at_iso` : null;
   const pauseAutoEndKey = ride ? `metroscoot:ride:${ride.id}:pause_autoend_done` : null;
@@ -111,14 +117,18 @@ export const MyRideContainer = () => {
   }, [ride]);
 
   const callRideAction = useCallback(
-    async (path: string) => {
+    async (path: string, body?: Record<string, unknown>) => {
       if (!token || !ride) return;
       setIsActionLoading(true);
       setError(null);
       try {
         const response = await fetch(`${API_BASE_URL}${path}`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(body ? { 'Content-Type': 'application/json' } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
         });
         if (!response.ok) {
           throw new Error('Request failed');
@@ -278,7 +288,19 @@ export const MyRideContainer = () => {
     clearRideSession();
   };
   const handleEnd = async () => {
-    await callRideAction(`/rides/${ride?.id}/end`);
+    if (!ride) return;
+    if (!stationDetails) {
+      setError('Return to Metro Hub to end the ride.');
+      return;
+    }
+    const metersToDegrees = (meters: number) => meters / 111111;
+    const offset = metersToDegrees(stationDetails.hub_radius_meters + 20);
+    const currentLat = isOutOfBounds ? stationDetails.latitude + offset : stationDetails.latitude;
+    const currentLng = isOutOfBounds ? stationDetails.longitude + offset : stationDetails.longitude;
+    await callRideAction(`/rides/${ride.id}/end`, {
+      current_lat: currentLat,
+      current_lng: currentLng,
+    });
     showToast('Ride completed. Deposit released.');
     window.localStorage.removeItem(oobStorageKey);
     if (ride && distanceKey) {
@@ -366,14 +388,15 @@ export const MyRideContainer = () => {
         const trimmed = query.trim();
         if (!trimmed) return;
         try {
-          const response = await fetch(
-            `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
-          );
-          if (!response.ok) {
+          const scooter = await findScooterById(trimmed);
+          if (!scooter) {
             window.alert('Scooter not found.');
             return;
           }
-          navigate('/explore');
+          setSelectedStationId(scooter.station_id);
+          navigate('/explore', {
+            state: { highlightScooterId: scooter.id, stationId: scooter.station_id },
+          });
         } catch {
           window.alert('Unable to search for scooter.');
         }

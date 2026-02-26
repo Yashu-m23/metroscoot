@@ -7,8 +7,7 @@ import { useCurrentRide } from '@/features/home/hooks/useCurrentRide';
 import { useSelectedStation } from '@/hooks/useSelectedStation';
 import { getAuthToken, clearAuthToken } from '@/utils/authToken';
 import { getUserName, setUserName } from '@/utils/userProfile';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
+import { findScooterById } from '@/utils/scooterSearch';
 
 export const ProfileContainer = () => {
   const navigate = useNavigate();
@@ -38,14 +37,15 @@ export const ProfileContainer = () => {
     if (!trimmed) return;
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
-      );
-      if (!response.ok) {
+      const scooter = await findScooterById(trimmed);
+      if (!scooter) {
         window.alert('Scooter not found.');
         return;
       }
-      navigate('/explore');
+      setSelectedStationId(scooter.station_id);
+      navigate('/explore', {
+        state: { highlightScooterId: scooter.id, stationId: scooter.station_id },
+      });
     } catch {
       window.alert('Unable to search for scooter.');
     }

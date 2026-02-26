@@ -7,6 +7,7 @@ import { getUserName } from '@/utils/userProfile';
 import { useQuery } from '@tanstack/react-query';
 import { clearAuthToken } from '@/utils/authToken';
 import { useSelectedStation } from '@/hooks/useSelectedStation';
+import { findScooterById } from '@/utils/scooterSearch';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -52,14 +53,15 @@ export const HomeContainer = () => {
     if (!trimmed) return;
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/scooters/search?id=${encodeURIComponent(trimmed)}`
-      );
-      if (!response.ok) {
+      const scooter = await findScooterById(trimmed);
+      if (!scooter) {
         window.alert('Scooter not found.');
         return;
       }
-      navigate('/explore');
+      setSelectedStationId(scooter.station_id);
+      navigate('/explore', {
+        state: { highlightScooterId: scooter.id, stationId: scooter.station_id },
+      });
     } catch {
       window.alert('Unable to search for scooter.');
     }
