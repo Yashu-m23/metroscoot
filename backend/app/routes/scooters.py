@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 
 from ..db import get_db
 from ..models import Scooter, ScooterStatus, Station
@@ -53,7 +54,12 @@ def get_scooter(scooter_id: str, db: Session = Depends(get_db)):
 
 @router.get("/scooters/search", response_model=ScooterOut)
 def search_scooter(id: str = Query(...), db: Session = Depends(get_db)):
-    scooter = db.query(Scooter).filter(Scooter.id == id).first()
+    scooter_id = id.strip()
+    scooter = (
+        db.query(Scooter)
+        .filter(func.lower(Scooter.id) == func.lower(scooter_id))
+        .first()
+    )
     if not scooter:
         error(404, "NOT_FOUND", "Scooter not found.")
     return scooter

@@ -100,6 +100,11 @@ class UnlockRequest(BaseModel):
     access_key: str
 
 
+class EndRideRequest(BaseModel):
+    current_lat: float
+    current_lng: float
+
+
 class RideActionResponse(BaseModel):
     ride: RideOut
 

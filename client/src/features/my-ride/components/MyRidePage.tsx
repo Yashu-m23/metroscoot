@@ -315,6 +315,11 @@ export const MyRidePage = ({
               <CardContent className="space-y-4 p-6">
                 <div className="text-sm font-semibold">Ride Controls</div>
                 {error ? <div className="text-sm text-red-500">{error}</div> : null}
+                {isOutOfBounds ? (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+                    Return to Metro Hub to end the ride.
+                  </div>
+                ) : null}
                 <div className="flex flex-col gap-3">
                   <Button
                     type="button"
@@ -345,7 +350,7 @@ export const MyRidePage = ({
                       type="button"
                       variant="destructive"
                       className="w-full"
-                      disabled={isActionLoading}
+                      disabled={isActionLoading || isOutOfBounds}
                       data-testid="end-btn"
                     >
                       <Square className="h-4 w-4" />
@@ -369,6 +374,7 @@ export const MyRidePage = ({
                           setEndOpen(false);
                           onEnd();
                         }}
+                        disabled={isOutOfBounds}
                         data-testid="confirm-end-btn"
                       >
                         End Ride
