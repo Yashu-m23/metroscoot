@@ -11,6 +11,8 @@ import { clearAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useSelectedStation } from '@/hooks/useSelectedStation';
 import { useToast } from '@/components/useToast';
+import { clearRideSession, setRideSession } from '@/utils/rideSession';
+import { useQueryClient } from '@tanstack/react-query';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
@@ -23,6 +25,7 @@ const parseBackendDate = (value?: string) => {
 export const MyRideContainer = () => {
   const navigate = useNavigate();
   const token = getAuthToken();
+  const queryClient = useQueryClient();
   const { data, refetch } = useMyRide();
   const ride = data?.ride ?? null;
   const stationsQuery = useStations();
@@ -37,6 +40,7 @@ export const MyRideContainer = () => {
   const [localStatus, setLocalStatus] = useState<'ACTIVE' | 'PAUSED' | 'ENDED' | null>(null);
   const [isOutOfBounds, setIsOutOfBounds] = useState(false);
   const [oobRemainingSeconds, setOobRemainingSeconds] = useState<number | null>(null);
+  const [unlockRemainingLabel, setUnlockRemainingLabel] = useState<string | null>(null);
   const oobStorageKey = 'metroscoot:oob_active';
   const userName = getUserName();
   const userInitial = userName?.trim()?.charAt(0)?.toUpperCase();
@@ -54,6 +58,38 @@ export const MyRideContainer = () => {
       setLocalStatus(ride.status);
     }
   }, [ride?.status]);
+
+  useEffect(() => {
+    if (!ride || ride.status !== 'UNLOCKING' || !ride.unlock_deadline) {
+      setUnlockRemainingLabel(null);
+      return;
+    }
+    const deadline = new Date(ride.unlock_deadline).getTime();
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      setUnlockRemainingLabel(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [ride]);
+
+  useEffect(() => {
+    if (!ride) return;
+    if (ride.status === 'ENDED' || ride.status === 'CANCELLED') {
+      clearRideSession();
+    } else {
+      setRideSession({
+        ride_id: ride.id,
+        station_id: ride.station_id,
+        scooter_id: ride.scooter_id,
+        last_known_status: ride.status,
+        cached_at: new Date().toISOString(),
+      });
+    }
+  }, [ride]);
 
   const stationName = useMemo(() => {
     if (!ride?.station_id) return null;
@@ -174,6 +210,10 @@ export const MyRideContainer = () => {
           window.localStorage.removeItem(pauseAutoEndKey);
           if (geofenceStartKey) window.localStorage.removeItem(geofenceStartKey);
           if (geofenceDoneKey) window.localStorage.removeItem(geofenceDoneKey);
+          clearRideSession();
+          queryClient.invalidateQueries({ queryKey: ['rides', 'current'] });
+          queryClient.invalidateQueries({ queryKey: ['rides', 'receipts'] });
+          queryClient.invalidateQueries({ queryKey: ['rides', 'summary'] });
           navigate('/receipts', { state: { highlightRideId: ride.id } });
         });
       }
@@ -193,6 +233,7 @@ export const MyRideContainer = () => {
     geofenceStartKey,
     geofenceDoneKey,
     showToast,
+    queryClient,
   ]);
 
   const geofenceSimulation = useGeofenceSimulation({
@@ -226,6 +267,16 @@ export const MyRideContainer = () => {
     setLocalStatus('ACTIVE');
     await callRideAction(`/rides/${ride?.id}/resume`);
   };
+  const handleConfirmUnlock = async () => {
+    if (!ride) return;
+    await callRideAction(`/rides/${ride.id}/confirm-unlock`);
+    setLocalStatus('ACTIVE');
+  };
+  const handleCancelUnlock = async () => {
+    if (!ride) return;
+    await callRideAction(`/rides/${ride.id}/cancel`);
+    clearRideSession();
+  };
   const handleEnd = async () => {
     await callRideAction(`/rides/${ride?.id}/end`);
     showToast('Ride completed. Deposit released.');
@@ -237,6 +288,10 @@ export const MyRideContainer = () => {
       if (geofenceStartKey) window.localStorage.removeItem(geofenceStartKey);
       if (geofenceDoneKey) window.localStorage.removeItem(geofenceDoneKey);
     }
+    clearRideSession();
+    queryClient.invalidateQueries({ queryKey: ['rides', 'current'] });
+    queryClient.invalidateQueries({ queryKey: ['rides', 'receipts'] });
+    queryClient.invalidateQueries({ queryKey: ['rides', 'summary'] });
     if (ride) {
       navigate('/receipts', { state: { highlightRideId: ride.id } });
     } else {
@@ -334,10 +389,13 @@ export const MyRideContainer = () => {
       pauseRemainingLabel={pauseRemainingLabel}
       isOutOfBounds={isOutOfBounds}
       oobRemainingLabel={oobRemainingLabel}
+      unlockRemainingLabel={unlockRemainingLabel}
       isActionLoading={isActionLoading}
       error={error}
       onPause={handlePause}
       onResume={handleResume}
+      onConfirmUnlock={handleConfirmUnlock}
+      onCancelUnlock={handleCancelUnlock}
       onEnd={handleEnd}
       onBookRide={() => navigate('/explore')}
       onLogin={() => navigate('/login')}

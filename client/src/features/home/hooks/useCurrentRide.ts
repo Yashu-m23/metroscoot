@@ -8,8 +8,13 @@ export interface CurrentRide {
   user_id: number;
   scooter_id: string;
   station_id: number;
-  status: 'ACTIVE' | 'PAUSED' | 'ENDED';
+  status: 'UNLOCKING' | 'ACTIVE' | 'PAUSED' | 'ENDED' | 'CANCELLED';
   deposit_blocked: boolean;
+  deposit_released?: boolean;
+  unlock_requested_at?: string;
+  unlock_deadline?: string | null;
+  cancelled_at?: string | null;
+  cancel_reason?: string | null;
   started_at: string;
   paused_at?: string | null;
   total_pause_seconds: number;
@@ -49,6 +54,12 @@ export const useCurrentRide = () => {
     },
     enabled: Boolean(token),
     retry: false,
+    refetchInterval: query => {
+      const ride = query.state.data?.ride;
+      if (!ride) return false;
+      return ride.status === 'ACTIVE' || ride.status === 'PAUSED' ? 15000 : false;
+    },
+    staleTime: 0,
   });
 
   return {
