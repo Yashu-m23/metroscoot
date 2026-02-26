@@ -27,9 +27,11 @@ class ScooterStatus(str, enum.Enum):
 
 
 class RideStatus(str, enum.Enum):
+    UNLOCKING = "UNLOCKING"
     ACTIVE = "ACTIVE"
     PAUSED = "PAUSED"
     ENDED = "ENDED"
+    CANCELLED = "CANCELLED"
 
 
 class User(Base):
@@ -72,6 +74,7 @@ class Scooter(Base):
     status = Column(
         Enum(ScooterStatus), index=True, nullable=False, default=ScooterStatus.AVAILABLE
     )
+    access_key = Column(String, nullable=False)
     current_lat = Column(Float, nullable=True)
     current_lng = Column(Float, nullable=True)
     last_updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -100,7 +103,12 @@ class Ride(Base):
     scooter_id = Column(String, ForeignKey("scooters.id"), index=True, nullable=False)
     station_id = Column(Integer, ForeignKey("stations.id"), index=True, nullable=False)
     status = Column(Enum(RideStatus), index=True, nullable=False)
-    deposit_blocked = Column(Boolean, default=True, nullable=False)
+    deposit_blocked = Column(Boolean, default=False, nullable=False)
+    deposit_released = Column(Boolean, default=False, nullable=False)
+    unlock_requested_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    unlock_deadline = Column(DateTime, nullable=True)
+    cancelled_at = Column(DateTime, nullable=True)
+    cancel_reason = Column(String, nullable=True)
     started_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     paused_at = Column(DateTime, nullable=True)
     total_pause_seconds = Column(Integer, default=0, nullable=False)
@@ -119,4 +127,6 @@ class Ride(Base):
 
 
 Index("ix_rides_user_status", Ride.user_id, Ride.status)
+Index("ix_rides_scooter_status", Ride.scooter_id, Ride.status)
 Index("ix_rides_started_at", Ride.started_at)
+Index("ix_rides_unlock_deadline", Ride.unlock_deadline)

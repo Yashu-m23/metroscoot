@@ -30,8 +30,21 @@ const activeRide = {
   },
 };
 
+const unlockingRide = {
+  ride: {
+    id: 99,
+    user_id: 1,
+    scooter_id: 'SCOOTER_01',
+    station_id: 1,
+    status: 'UNLOCKING',
+    deposit_blocked: true,
+    unlock_deadline: new Date(Date.now() + 30_000).toISOString(),
+  },
+};
+
 test.beforeEach(async ({ page }) => {
   let rideActive = false;
+  let rideUnlocking = false;
   await page.addInitScript(() => {
     window.sessionStorage.setItem('auth_token', 'test-token');
   });
@@ -53,16 +66,39 @@ test.beforeEach(async ({ page }) => {
   });
 
   await page.route('**/rides/current', route => {
-    const body = rideActive ? activeRide : { ride: null };
+    let body = { ride: null };
+    if (rideActive) {
+      body = activeRide;
+    } else if (rideUnlocking) {
+      body = unlockingRide;
+    }
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
 
   await page.route('**/rides/unlock', route => {
-    rideActive = true;
+    rideUnlocking = true;
     route.fulfill({
       status: 201,
       contentType: 'application/json',
-      body: JSON.stringify({ ride: activeRide.ride }),
+      body: JSON.stringify(unlockingRide),
+    });
+  });
+
+  await page.route('**/rides/99/confirm-unlock', route => {
+    rideUnlocking = false;
+    rideActive = true;
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(activeRide),
+    });
+  });
+
+  await page.route('**/rides/99', route => {
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(activeRide.ride),
     });
   });
 
@@ -102,8 +138,9 @@ test('full flow: Home -> Explore -> Unlock -> My Ride -> End -> Receipts', async
   await page.getByTestId('unlock-btn').click();
   await page.getByTestId('access-key-input').fill('1234');
   await page.getByTestId('verify-unlock').click();
+  await page.getByRole('button', { name: 'OK' }).click();
 
-  await expect(page).toHaveURL(/\/my-ride/);
+  await expect(page).toHaveURL(/\/my-ride/, { timeout: 10000 });
 
   await page.getByTestId('pause-btn').click();
   await page.getByTestId('resume-btn').click();

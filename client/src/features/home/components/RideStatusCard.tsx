@@ -73,14 +73,20 @@ export const RideStatusCard = ({
   }
 
   if (ride && !isGuest) {
+    const isPaused = ride.status === 'PAUSED';
+    const statusLabel = isPaused ? 'PAUSED' : 'ACTIVE';
     return (
       <Card className="mx-auto w-full max-w-3xl rounded-3xl border-none bg-card shadow-[0_18px_40px_rgba(15,23,42,0.12)]">
         <CardContent className="px-6 py-6">
           <div className="flex flex-col gap-6">
             <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
               <div className="flex w-full flex-col gap-3 md:flex-row">
-                <Badge className="flex flex-1 justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
-                  ACTIVE
+                <Badge
+                  className={`flex flex-1 justify-center rounded-full px-6 py-3 text-sm font-semibold text-primary-foreground ${
+                    isPaused ? 'bg-amber-500' : 'bg-primary'
+                  }`}
+                >
+                  {statusLabel}
                 </Badge>
                 <Badge
                   variant="secondary"

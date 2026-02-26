@@ -19,7 +19,7 @@ interface RideSummary {
   id: number;
   scooter_id: string;
   station_id: number;
-  status: 'ACTIVE' | 'PAUSED' | 'ENDED';
+  status: 'UNLOCKING' | 'ACTIVE' | 'PAUSED' | 'ENDED' | 'CANCELLED';
   started_at: string;
   current_cost?: number | null;
   total_cost: number;
@@ -52,11 +52,14 @@ interface MyRidePageProps {
   pauseRemainingLabel?: string | null;
   isOutOfBounds: boolean;
   oobRemainingLabel?: string | null;
+  unlockRemainingLabel?: string | null;
   isActionLoading: boolean;
   error?: string | null;
   onPause: () => void;
   onResume: () => void;
   onEnd: () => void;
+  onConfirmUnlock: () => void;
+  onCancelUnlock: () => void;
   onBookRide: () => void;
   onLogin: () => void;
 }
@@ -94,11 +97,14 @@ export const MyRidePage = ({
   pauseRemainingLabel,
   isOutOfBounds,
   oobRemainingLabel,
+  unlockRemainingLabel,
   isActionLoading,
   error,
   onPause,
   onResume,
   onEnd,
+  onConfirmUnlock,
+  onCancelUnlock,
   onBookRide,
   onLogin,
 }: MyRidePageProps) => {
@@ -167,7 +173,42 @@ export const MyRidePage = ({
           </Card>
         ) : null}
 
-        {!isGuest && ride ? (
+        {!isGuest && ride?.status === 'UNLOCKING' ? (
+          <Card className="mx-auto max-w-xl rounded-3xl border-border bg-card text-center shadow">
+            <CardContent className="space-y-4 p-8">
+              <div className="text-lg font-semibold">Unlocking scooter…</div>
+              <p className="text-sm text-muted-foreground">Waiting for scooter confirmation.</p>
+              <div className="text-sm text-foreground/80">
+                Time remaining:{' '}
+                <span className="font-semibold">{unlockRemainingLabel ?? '--:--'}</span>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Button className="w-full" onClick={onConfirmUnlock}>
+                  Confirm Unlock
+                </Button>
+                <Button variant="outline" className="w-full" onClick={onCancelUnlock}>
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {!isGuest && ride?.status === 'CANCELLED' ? (
+          <Card className="mx-auto max-w-xl rounded-3xl border-border bg-card text-center shadow">
+            <CardContent className="space-y-4 p-8">
+              <div className="text-lg font-semibold">Unlock cancelled</div>
+              <p className="text-sm text-muted-foreground">
+                The unlock session was cancelled or timed out.
+              </p>
+              <Button onClick={onBookRide} className="w-full rounded-full">
+                Explore scooters
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {!isGuest && ride && ride.status !== 'UNLOCKING' && ride.status !== 'CANCELLED' ? (
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
             <Card className={`rounded-3xl border ${summaryStyles.container}`}>
               <CardContent className="space-y-4 p-6">

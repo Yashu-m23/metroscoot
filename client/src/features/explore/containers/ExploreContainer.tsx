@@ -8,6 +8,7 @@ import { useCurrentRide } from '@/features/home/hooks/useCurrentRide';
 import { clearAuthToken } from '@/utils/authToken';
 import { getUserName } from '@/utils/userProfile';
 import { useQueryClient } from '@tanstack/react-query';
+import { clearRideSession, getRideSession, setRideSession } from '@/utils/rideSession';
 import { useSelectedStation } from '@/hooks/useSelectedStation';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
@@ -26,6 +27,7 @@ export const ExploreContainer = () => {
   const scooters = useMemo(() => scootersQuery.data ?? [], [scootersQuery.data]);
   const [selectedScooterId, setSelectedScooterId] = useState<string | null>(null);
   const { ride, isGuest } = useCurrentRide();
+  const rideSession = getRideSession();
   const activeRideScooterId = ride?.scooter_id ?? null;
   const token = getAuthToken();
   const userName = getUserName();
@@ -49,6 +51,10 @@ export const ExploreContainer = () => {
     if (!token) {
       return { ok: false, code: 'UNAUTHORIZED', message: 'Login required.' };
     }
+    if (rideSession) {
+      navigate('/my-ride');
+      return { ok: false, code: 'ACTIVE_RIDE', message: 'Ride already active.' };
+    }
     if (!selectedScooter || !selectedStationId) {
       return { ok: false, code: 'INVALID', message: 'Select a scooter first.' };
     }
@@ -67,12 +73,28 @@ export const ExploreContainer = () => {
     });
 
     if (response.ok) {
-      await queryClient.invalidateQueries({ queryKey: ['rides', 'current'] });
-      await queryClient.invalidateQueries({
-        queryKey: ['stations', selectedStationId, 'scooters'],
+      const data = await response.json();
+      const ride = data.ride ?? data;
+      setRideSession({
+        ride_id: ride.id,
+        station_id: ride.station_id,
+        scooter_id: ride.scooter_id,
+        last_known_status: ride.status,
+        cached_at: new Date().toISOString(),
       });
-      navigate('/my-ride');
-      return { ok: true };
+      return { ok: true, ride };
+    }
+
+    let errorCode = 'ERROR';
+    let errorMessage = 'Unable to unlock scooter.';
+    try {
+      const payload = await response.json();
+      if (payload?.error?.code) {
+        errorCode = payload.error.code;
+        errorMessage = payload.error.message ?? errorMessage;
+      }
+    } catch {
+      // ignore parse errors
     }
 
     if (response.status === 401) {
@@ -84,7 +106,79 @@ export const ExploreContainer = () => {
       return { ok: false, code: 'ACTIVE_RIDE', message: 'Ride already active.' };
     }
 
-    return { ok: false, code: 'ERROR', message: 'Unable to unlock scooter.' };
+    if (errorCode === 'INVALID_ACCESS_KEY') {
+      return { ok: false, code: errorCode, message: 'Wrong access key. Try again.' };
+    }
+
+    return { ok: false, code: errorCode, message: errorMessage };
+  };
+
+  const handleConfirmUnlock = async (rideId: number) => {
+    if (!token) {
+      return { ok: false, code: 'UNAUTHORIZED', message: 'Login required.' };
+    }
+    const response = await fetch(`${API_BASE_URL}/rides/${rideId}/confirm-unlock`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.status === 409) {
+      return { ok: false, code: 'UNLOCK_TIMEOUT', message: 'Unlock timed out.' };
+    }
+    if (!response.ok) {
+      return { ok: false, code: 'ERROR', message: 'Unable to confirm unlock.' };
+    }
+    const data = await response.json();
+    const ride = data.ride ?? data;
+    setRideSession({
+      ride_id: ride.id,
+      station_id: ride.station_id,
+      scooter_id: ride.scooter_id,
+      last_known_status: ride.status,
+      cached_at: new Date().toISOString(),
+    });
+    await queryClient.invalidateQueries({ queryKey: ['rides', 'current'] });
+    navigate('/my-ride');
+    return { ok: true, ride };
+  };
+
+  const handleCancelUnlock = async (rideId: number) => {
+    if (!token) {
+      return { ok: false, code: 'UNAUTHORIZED', message: 'Login required.' };
+    }
+    const response = await fetch(`${API_BASE_URL}/rides/${rideId}/cancel`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    clearRideSession();
+    if (!response.ok) {
+      return { ok: false, code: 'ERROR', message: 'Unable to cancel unlock.' };
+    }
+    return { ok: true };
+  };
+
+  const handleFetchRide = async (rideId: number) => {
+    if (!token) {
+      return { ok: false, code: 'UNAUTHORIZED', message: 'Login required.' };
+    }
+    const response = await fetch(`${API_BASE_URL}/rides/${rideId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      return { ok: false, code: 'ERROR', message: 'Unable to fetch ride.' };
+    }
+    const ride = await response.json();
+    if (ride.status === 'CANCELLED' || ride.status === 'ENDED') {
+      clearRideSession();
+    } else {
+      setRideSession({
+        ride_id: ride.id,
+        station_id: ride.station_id,
+        scooter_id: ride.scooter_id,
+        last_known_status: ride.status,
+        cached_at: new Date().toISOString(),
+      });
+    }
+    return { ok: true, ride };
   };
 
   const handleSearchScooter = async (query: string) => {
@@ -117,9 +211,12 @@ export const ExploreContainer = () => {
       selectedScooter={selectedScooter}
       onSelectScooter={scooter => setSelectedScooterId(scooter.id)}
       onUnlock={handleUnlock}
+      onConfirmUnlock={handleConfirmUnlock}
+      onCancelUnlock={handleCancelUnlock}
+      onFetchRide={handleFetchRide}
       isLoading={stationsQuery.isLoading || scootersQuery.isLoading}
       isGuest={!token || isGuest}
-      hasActiveRide={Boolean(ride)}
+      hasActiveRide={Boolean(ride) || Boolean(rideSession)}
       filters={filters}
       onChangeFilters={setFilters}
       onGoHome={() => navigate('/')}

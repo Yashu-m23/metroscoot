@@ -60,6 +60,7 @@ class ScooterOut(BaseModel):
     station_id: int
     battery_percent: int
     status: ScooterStatus
+    access_key: Optional[str] = None
     current_lat: Optional[float] = None
     current_lng: Optional[float] = None
     last_updated_at: datetime
@@ -75,6 +76,11 @@ class RideOut(BaseModel):
     station_id: int
     status: RideStatus
     deposit_blocked: bool
+    deposit_released: bool
+    unlock_requested_at: datetime
+    unlock_deadline: Optional[datetime] = None
+    cancelled_at: Optional[datetime] = None
+    cancel_reason: Optional[str] = None
     started_at: datetime
     paused_at: Optional[datetime] = None
     total_pause_seconds: int

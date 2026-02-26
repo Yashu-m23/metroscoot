@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Battery, Zap, ChevronDown, AlertCircle, MapPin } from 'lucide-react';
 import { Badge } from '@/design-system/ui/badge';
 import { Button } from '@/design-system/ui/button';
@@ -17,6 +17,14 @@ import { StationGridMap } from '@/features/shared/StationGridMap';
 import type { Scooter, ScooterFilters } from '../hooks/useStationScooters';
 import type { Station } from '../hooks/useStations';
 
+interface UnlockRide {
+  id: number;
+  scooter_id: string;
+  station_id: number;
+  status: string;
+  unlock_deadline?: string | null;
+}
+
 interface ExplorePageProps {
   stations: Station[];
   selectedStationId: number | null;
@@ -24,7 +32,20 @@ interface ExplorePageProps {
   scooters: Scooter[];
   selectedScooter: Scooter | null;
   onSelectScooter: (scooter: Scooter) => void;
-  onUnlock: (accessKey: string) => Promise<{ ok: boolean; code?: string; message?: string }>;
+  onUnlock: (accessKey: string) => Promise<{
+    ok: boolean;
+    code?: string;
+    message?: string;
+    ride?: UnlockRide;
+  }>;
+  onConfirmUnlock: (rideId: number) => Promise<{ ok: boolean; code?: string; message?: string }>;
+  onCancelUnlock: (rideId: number) => Promise<{ ok: boolean; code?: string; message?: string }>;
+  onFetchRide: (rideId: number) => Promise<{
+    ok: boolean;
+    code?: string;
+    message?: string;
+    ride?: UnlockRide;
+  }>;
   isLoading: boolean;
   isGuest: boolean;
   hasActiveRide: boolean;
@@ -88,6 +109,9 @@ export const ExplorePage = ({
   selectedScooter,
   onSelectScooter,
   onUnlock,
+  onConfirmUnlock,
+  onCancelUnlock,
+  onFetchRide,
   isLoading,
   isGuest,
   hasActiveRide,
@@ -106,6 +130,13 @@ export const ExplorePage = ({
   const [accessKey, setAccessKey] = useState('');
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [guestDialogOpen, setGuestDialogOpen] = useState(false);
+  const [unlockingRide, setUnlockingRide] = useState<UnlockRide | null>(null);
+  const [unlockRemaining, setUnlockRemaining] = useState<string | null>(null);
+  const [unlockExpired, setUnlockExpired] = useState(false);
+  const [unlockAcked, setUnlockAcked] = useState(false);
+  const timeoutSettledRef = useRef(false);
+  const ackTriggeredRef = useRef(false);
+  const unlockDeadlineRef = useRef<number | null>(null);
 
   const selectedStation = stations.find(station => station.id === selectedStationId) ?? null;
   const mapPositions = useMemo(() => computeMapPositions(scooters), [scooters]);
@@ -146,7 +177,16 @@ export const ExplorePage = ({
       return;
     }
     const result = await onUnlock(accessKey.trim());
-    if (result.ok) return;
+    if (result.ok && result.ride) {
+      setUnlockOpen(false);
+      setUnlockingRide(result.ride);
+      setUnlockExpired(false);
+      setUnlockAcked(false);
+      timeoutSettledRef.current = false;
+      ackTriggeredRef.current = false;
+      unlockDeadlineRef.current = Date.now() + 30_000;
+      return;
+    }
     if (result.code === 'UNAUTHORIZED') {
       setUnlockOpen(false);
       setGuestDialogOpen(true);
@@ -154,6 +194,76 @@ export const ExplorePage = ({
     }
     setUnlockError(result.message ?? 'Unable to unlock scooter.');
   };
+
+  const handleConfirmUnlocking = useCallback(async () => {
+    if (!unlockingRide) return;
+    const result = await onConfirmUnlock(unlockingRide.id);
+    if (result.ok) {
+      setUnlockingRide(null);
+      return;
+    }
+    setUnlockError(result.message ?? 'Unable to confirm unlock.');
+    if (result.code === 'UNLOCK_TIMEOUT') {
+      setUnlockingRide(null);
+    }
+  }, [onConfirmUnlock, unlockingRide]);
+
+  const handleCancelUnlocking = async () => {
+    if (!unlockingRide) return;
+    await onCancelUnlock(unlockingRide.id);
+    setUnlockingRide(null);
+    setUnlockExpired(false);
+    setUnlockAcked(false);
+    timeoutSettledRef.current = false;
+    ackTriggeredRef.current = false;
+    unlockDeadlineRef.current = null;
+  };
+
+  useEffect(() => {
+    if (!unlockingRide) {
+      window.setTimeout(() => {
+        setUnlockRemaining(null);
+        setUnlockExpired(false);
+        setUnlockAcked(false);
+        timeoutSettledRef.current = false;
+        ackTriggeredRef.current = false;
+        unlockDeadlineRef.current = null;
+      }, 0);
+      return;
+    }
+    if (!unlockDeadlineRef.current) {
+      unlockDeadlineRef.current = Date.now() + 30_000;
+    }
+    const deadline = unlockDeadlineRef.current;
+    if (!ackTriggeredRef.current) {
+      ackTriggeredRef.current = true;
+      window.setTimeout(() => {
+        if (unlockExpired || !unlockingRide) return;
+        setUnlockAcked(true);
+        handleConfirmUnlocking();
+      }, 6000);
+    }
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      setUnlockRemaining(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
+      if (remaining === 0) {
+        if (!timeoutSettledRef.current) {
+          timeoutSettledRef.current = true;
+          onFetchRide(unlockingRide.id).then(response => {
+            if (response.ride?.status === 'CANCELLED') {
+              setUnlockExpired(true);
+              setUnlockError('Unlock timed out. Please try again.');
+            }
+          });
+        }
+      }
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [unlockingRide, onFetchRide, unlockExpired, handleConfirmUnlocking]);
 
   const isBatteryLow = selectedScooter ? selectedScooter.battery_percent <= 20 : false;
   const canUnlock =
@@ -504,6 +614,37 @@ export const ExplorePage = ({
                 size="sm"
               >
                 Unlock
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(unlockingRide)} onOpenChange={() => setUnlockingRide(null)}>
+        <DialogContent className="w-[320px] max-w-[320px] p-4">
+          <DialogHeader>
+            <DialogTitle className="text-base">Unlocking Scooter</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 text-xs text-foreground/70">
+            <div>
+              {unlockExpired
+                ? 'Unlock cancelled.'
+                : unlockAcked
+                  ? 'IoT ACK successful.'
+                  : 'Waiting for scooter confirmation.'}
+            </div>
+            {!unlockExpired ? (
+              <div>
+                Time remaining: <span className="font-semibold">{unlockRemaining ?? '00:30'}</span>
+              </div>
+            ) : null}
+            {unlockError ? <div className="text-xs text-red-500">{unlockError}</div> : null}
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={handleCancelUnlocking}>
+                Cancel
+              </Button>
+              <Button size="sm" onClick={handleConfirmUnlocking} disabled={unlockExpired}>
+                OK
               </Button>
             </div>
           </div>

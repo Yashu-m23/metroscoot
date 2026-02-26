@@ -70,6 +70,7 @@ def create_app(db_url: str | None = None, seed: bool = True) -> FastAPI:
                 for station in stations:
                     for idx in range(1, 21):
                         scooter_id = f"SCOOTER_{station.id:02d}_{idx:02d}"
+                        access_key = f"KEY-{station.id:02d}-{idx:02d}"
                         status = ScooterStatus.AVAILABLE
                         if station.id == 2 and idx in hub_b_unavailable:
                             status = ScooterStatus.MAINTENANCE
@@ -79,6 +80,7 @@ def create_app(db_url: str | None = None, seed: bool = True) -> FastAPI:
                                 station_id=station.id,
                                 battery_percent=random.randint(20, 100),
                                 status=status,
+                                access_key=access_key,
                                 current_lat=station.latitude,
                                 current_lng=station.longitude,
                                 last_updated_at=utc_now(),
