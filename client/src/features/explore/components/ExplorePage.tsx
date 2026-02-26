@@ -134,6 +134,7 @@ export const ExplorePage = ({
   const [unlockRemaining, setUnlockRemaining] = useState<string | null>(null);
   const [unlockExpired, setUnlockExpired] = useState(false);
   const [unlockAcked, setUnlockAcked] = useState(false);
+  const [unlockAckFailed, setUnlockAckFailed] = useState(false);
   const timeoutSettledRef = useRef(false);
   const ackTriggeredRef = useRef(false);
   const unlockDeadlineRef = useRef<number | null>(null);
@@ -182,6 +183,7 @@ export const ExplorePage = ({
       setUnlockingRide(result.ride);
       setUnlockExpired(false);
       setUnlockAcked(false);
+      setUnlockAckFailed(false);
       timeoutSettledRef.current = false;
       ackTriggeredRef.current = false;
       unlockDeadlineRef.current = Date.now() + 30_000;
@@ -214,6 +216,7 @@ export const ExplorePage = ({
     setUnlockingRide(null);
     setUnlockExpired(false);
     setUnlockAcked(false);
+    setUnlockAckFailed(false);
     timeoutSettledRef.current = false;
     ackTriggeredRef.current = false;
     unlockDeadlineRef.current = null;
@@ -225,23 +228,27 @@ export const ExplorePage = ({
         setUnlockRemaining(null);
         setUnlockExpired(false);
         setUnlockAcked(false);
+        setUnlockAckFailed(false);
         timeoutSettledRef.current = false;
         ackTriggeredRef.current = false;
         unlockDeadlineRef.current = null;
       }, 0);
       return;
     }
+    const isAckFailureSim = unlockingRide.scooter_id === 'SCOOTER_03_12';
     if (!unlockDeadlineRef.current) {
       unlockDeadlineRef.current = Date.now() + 30_000;
     }
     const deadline = unlockDeadlineRef.current;
     if (!ackTriggeredRef.current) {
       ackTriggeredRef.current = true;
-      window.setTimeout(() => {
-        if (unlockExpired || !unlockingRide) return;
-        setUnlockAcked(true);
-        handleConfirmUnlocking();
-      }, 6000);
+      if (!isAckFailureSim) {
+        window.setTimeout(() => {
+          if (unlockExpired || !unlockingRide) return;
+          setUnlockAcked(true);
+          handleConfirmUnlocking();
+        }, 6000);
+      }
     }
     const tick = () => {
       const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
@@ -249,6 +256,10 @@ export const ExplorePage = ({
       const secs = remaining % 60;
       setUnlockRemaining(`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
       if (remaining === 0) {
+        if (isAckFailureSim && !unlockAckFailed) {
+          setUnlockAckFailed(true);
+          return;
+        }
         if (!timeoutSettledRef.current) {
           timeoutSettledRef.current = true;
           onFetchRide(unlockingRide.id).then(response => {
@@ -263,7 +274,7 @@ export const ExplorePage = ({
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [unlockingRide, onFetchRide, unlockExpired, handleConfirmUnlocking]);
+  }, [unlockingRide, onFetchRide, unlockExpired, handleConfirmUnlocking, unlockAckFailed]);
 
   const isBatteryLow = selectedScooter ? selectedScooter.battery_percent <= 20 : false;
   const canUnlock =
@@ -629,9 +640,11 @@ export const ExplorePage = ({
             <div>
               {unlockExpired
                 ? 'Unlock cancelled.'
-                : unlockAcked
-                  ? 'IoT ACK successful.'
-                  : 'Waiting for scooter confirmation.'}
+                : unlockAckFailed
+                  ? 'IoT ACK failed.'
+                  : unlockAcked
+                    ? 'IoT ACK successful.'
+                    : 'Waiting for scooter confirmation.'}
             </div>
             {!unlockExpired ? (
               <div>
@@ -643,7 +656,11 @@ export const ExplorePage = ({
               <Button variant="outline" size="sm" onClick={handleCancelUnlocking}>
                 Cancel
               </Button>
-              <Button size="sm" onClick={handleConfirmUnlocking} disabled={unlockExpired}>
+              <Button
+                size="sm"
+                onClick={handleConfirmUnlocking}
+                disabled={unlockExpired || unlockAckFailed}
+              >
                 OK
               </Button>
             </div>
